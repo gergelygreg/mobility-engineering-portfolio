@@ -1,0 +1,2931 @@
+{
+  "groups": {
+    "Z1": [
+      "zf",
+      "OEM configuration & approval",
+      "Configuration identity, model scope and permitted status changes remain consistent."
+    ],
+    "Z2": [
+      "zf",
+      "Component & parameter validation",
+      "Configuration data obeys the declared schema, reference and parameter rules."
+    ],
+    "Z3": [
+      "zf",
+      "Release lifecycle",
+      "Release identifiers, version metadata and lifecycle states match the mock contract."
+    ],
+    "Z4": [
+      "zf",
+      "Production, EOL & service data",
+      "Production and service records reference valid components and configurations."
+    ],
+    "Z5": [
+      "zf",
+      "API & database validation",
+      "API contracts, error handling and persisted data are consistent."
+    ],
+    "B1": [
+      "bench",
+      "Interface establishment",
+      "An approved interface establishes communication and identifies the expected device."
+    ],
+    "B2": [
+      "bench",
+      "Parameter & assistance validation",
+      "Permitted parameter changes and assistance states match applicable specification."
+    ],
+    "B3": [
+      "bench",
+      "Motor and battery data",
+      "Available reference and displayed signals agree within applicable tolerance."
+    ],
+    "B4": [
+      "bench",
+      "Communication fault & recovery",
+      "Controlled loss and recovery meet the applicable system specification."
+    ],
+    "B5": [
+      "bench",
+      "Diagnostics & firmware",
+      "Diagnostic status and approved firmware updates meet applicable acceptance criteria."
+    ],
+    "B6": [
+      "bench",
+      "Supported hardware compatibility",
+      "Approved motor and battery configurations are recognized and operate as specified."
+    ],
+    "S1": [
+      "sigma",
+      "ANT+ sensor simulation",
+      "Supported simulated sensor inputs are recognized and displayed according to profile and specification."
+    ],
+    "S2": [
+      "sigma",
+      "BLE connectivity & GATT examples",
+      "BLE discovery and recovery match the declared interface; standalone GATT fixtures match their public profile."
+    ],
+    "S3": [
+      "sigma",
+      "eBike & peripheral integration",
+      "Supported external systems connect and their available telemetry is consistent."
+    ],
+    "S4": [
+      "sigma",
+      "GNSS, offline maps & navigation data",
+      "Navigation and supported file data meet the applicable reference criteria."
+    ],
+    "S5": [
+      "sigma",
+      "Firmware & network lifecycle",
+      "Approved firmware, reset and Wi-Fi functions meet the specified behavior."
+    ],
+    "S6": [
+      "sigma",
+      "Mobile synchronization & HMI",
+      "Supported app synchronization and physical controls meet functional acceptance criteria."
+    ],
+    "A1": [
+      "zfbike",
+      "Vehicle connectivity & telemetry",
+      "Supported mobile connections identify the correct vehicle and deliver current reference data."
+    ],
+    "A2": [
+      "zfbike",
+      "Assistance, mobile parity & regression",
+      "Shared supported functions preserve correct state across approved platforms and app versions."
+    ],
+    "F1": [
+      "fantic",
+      "Multi-drive integration",
+      "Each documented supported drive/interface combination exposes its expected capabilities and telemetry."
+    ],
+    "F2": [
+      "fantic",
+      "Supported settings, navigation & recovery",
+      "Supported app functions and recovery behavior satisfy declared compatibility and navigation criteria."
+    ],
+    "I1": [
+      "fischer",
+      "Vehicle identity & connectivity",
+      "Vehicle identity and dashboard data remain associated with the active supported connection."
+    ],
+    "I2": [
+      "fischer",
+      "Display compatibility & navigation",
+      "Supported displays and navigation or recorded data meet applicable reference criteria."
+    ],
+    "N1": [
+      "navie",
+      "Navigation & activity data",
+      "Supported routing and activity data match the declared map, file and replay criteria."
+    ],
+    "N2": [
+      "navie",
+      "Multi-drive telemetry & range",
+      "Supported drive capabilities, missing data and range fixtures are handled without fabricating values."
+    ],
+    "V1": [
+      "vmax",
+      "Scooter connectivity & compatibility",
+      "Vehicle connection, telemetry and mobile platform behavior satisfy the documented support matrix."
+    ],
+    "V2": [
+      "vmax",
+      "Scooter routing & activities",
+      "Route constraints and recorded geometry obey declared synthetic navigation criteria."
+    ],
+    "E1": [
+      "ev",
+      "Vehicle profile & energy model",
+      "Route feasibility and range estimates match declared synthetic vehicle and energy model rules."
+    ],
+    "E2": [
+      "ev",
+      "Charging station selection",
+      "Charging stops, preferences and availability states satisfy the mock catalogue and route constraints."
+    ],
+    "E3": [
+      "ev",
+      "Dynamic replanning & infotainment",
+      "Updated route inputs and supported infotainment guidance remain consistent with the active trip."
+    ],
+    "E4": [
+      "ev",
+      "API & weather integration",
+      "Mock authentication, route payload and weather failures satisfy explicit contracts and fallback rules."
+    ],
+    "L1": [
+      "lab",
+      "Virtual CAN signals & faults",
+      "Independent virtual CAN fixtures decode, filter and validate signals and detect declared timeout or mismatch conditions."
+    ],
+    "L2": [
+      "lab",
+      "ISO-TP & UDS diagnostics",
+      "Independent transport and diagnostic fixtures preserve payloads and handle declared protocol errors."
+    ]
+  },
+  "tests": [
+    {
+      "id": "ZF-001",
+      "project": "zf",
+      "group": "Z1",
+      "title": "OEM configuration record",
+      "type": "Functional",
+      "objective": "Validate: OEM configuration record. Compare each observed result with the specified criterion.",
+      "pre": "Synthetic OEM and supported model exist; mock UI/API/DB available.",
+      "fixture": "OEM-A, MODEL-CITY, CFG-101",
+      "steps": [
+        "Create configuration for OEM-A and MODEL-CITY",
+        "Retrieve CFG-101 through mock API",
+        "Compare persisted record and UI"
+      ],
+      "oracles": [
+        "Valid form accepted; identifier returned",
+        "OEM and model references match input",
+        "All three layers agree on identifier and model"
+      ],
+      "expected": "All step-level criteria must be met. Final check: All three layers agree on identifier and model",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "ZF-002",
+      "project": "zf",
+      "group": "Z2",
+      "title": "Nested component schema",
+      "type": "API",
+      "objective": "Validate: Nested component schema. Compare each observed result with the specified criterion.",
+      "pre": "Mock configuration response contains a component array.",
+      "fixture": "Synthetic components: drive, battery, HMI",
+      "steps": [
+        "Retrieve configuration response",
+        "Validate component array and required identifiers",
+        "Compare classes with example enumeration"
+      ],
+      "oracles": [
+        "Response conforms to example success contract",
+        "Every item has required fields of declared types",
+        "All classes recognized and no malformed item accepted"
+      ],
+      "expected": "All step-level criteria must be met. Final check: All classes recognized and no malformed item accepted",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "ZF-003",
+      "project": "zf",
+      "group": "Z1",
+      "title": "Duplicate configuration identifier",
+      "type": "Negative",
+      "objective": "Validate: Duplicate configuration identifier. Compare each observed result with the specified criterion.",
+      "pre": "Uniqueness rule defined in mock contract; one record already exists.",
+      "fixture": "CFG-101 submitted twice",
+      "steps": [
+        "Record initial row count and identifier",
+        "Submit duplicate identifier",
+        "Requery records"
+      ],
+      "oracles": [
+        "Exactly one matching record exists",
+        "Request rejected under example uniqueness rule",
+        "Original record unchanged and no duplicate persisted"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Original record unchanged and no duplicate persisted",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-004",
+      "project": "zf",
+      "group": "Z4",
+      "title": "EOL component association",
+      "type": "Integration",
+      "objective": "Validate: EOL component association. Compare each observed result with the specified criterion.",
+      "pre": "Synthetic production and configuration records available.",
+      "fixture": "BIKE-01, CFG-101, DRIVE-01",
+      "steps": [
+        "Associate compatible component set to production record",
+        "Retrieve production record via mock API",
+        "Compare production and persisted association"
+      ],
+      "oracles": [
+        "Association references existing records",
+        "Returned component identifiers match expected set",
+        "No missing or extra component reference"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No missing or extra component reference",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-005",
+      "project": "zf",
+      "group": "Z3",
+      "title": "Release metadata validation",
+      "type": "API",
+      "objective": "Validate: Release metadata validation. Compare each observed result with the specified criterion.",
+      "pre": "Example release metadata contract available.",
+      "fixture": "REL-01, version 1.2.0, DRIVE-01",
+      "steps": [
+        "Retrieve release metadata",
+        "Validate version and component reference",
+        "Check lifecycle state"
+      ],
+      "oracles": [
+        "Expected record returned",
+        "Version and referenced component match fixture",
+        "State is in synthetic allowed set and consistent across layers"
+      ],
+      "expected": "All step-level criteria must be met. Final check: State is in synthetic allowed set and consistent across layers",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "ZF-006",
+      "project": "zf",
+      "group": "Z1",
+      "title": "Model-specific configuration isolation",
+      "type": "Integration",
+      "objective": "Validate: Model-specific configuration isolation. Compare each observed result with the specified criterion.",
+      "pre": "Two synthetic model records under different OEMs.",
+      "fixture": "OEM-A/CITY, OEM-B/MTB",
+      "steps": [
+        "Create a configuration for each model",
+        "Filter by OEM-A and CITY",
+        "Inspect OEM-B record"
+      ],
+      "oracles": [
+        "Each record gets its own identifier",
+        "Only matching records returned",
+        "No change from OEM-A configuration"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No change from OEM-A configuration",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-007",
+      "project": "zf",
+      "group": "Z1",
+      "title": "Configuration approval transition",
+      "type": "Functional",
+      "objective": "Validate: Configuration approval transition. Compare each observed result with the specified criterion.",
+      "pre": "Mock lifecycle defines draft to approved transition; authorized actor available.",
+      "fixture": "CFG-102, draft, approved",
+      "steps": [
+        "Read initial configuration",
+        "Submit approval using authorized mock role",
+        "Reload UI and API record"
+      ],
+      "oracles": [
+        "Draft state shown consistently",
+        "Allowed transition recorded",
+        "Approved state matches persisted state"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Approved state matches persisted state",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "ZF-008",
+      "project": "zf",
+      "group": "Z2",
+      "title": "Drive category enumeration",
+      "type": "Negative",
+      "objective": "Validate: Drive category enumeration. Compare each observed result with the specified criterion.",
+      "pre": "Example schema declares supported categories.",
+      "fixture": "CITY, MTB, INVALID",
+      "steps": [
+        "Submit valid CITY category",
+        "Submit INVALID category",
+        "Read stored configuration"
+      ],
+      "oracles": [
+        "Accepted according to fixture",
+        "Validation error returned",
+        "Previously valid category remains unchanged"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Previously valid category remains unchanged",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-009",
+      "project": "zf",
+      "group": "Z2",
+      "title": "Motor parameter boundary validation",
+      "type": "Boundary",
+      "objective": "Validate: Motor parameter boundary validation. Compare each observed result with the specified criterion.",
+      "pre": "Mock data schema has a synthetic allowed range; no live controller involved.",
+      "fixture": "Example parameter 0–100 units; -1, 0, 100, 101",
+      "steps": [
+        "Submit lower and upper inclusive limits",
+        "Submit values outside both limits",
+        "Inspect persisted value"
+      ],
+      "oracles": [
+        "Both accepted in mock contract",
+        "Both rejected with validation detail",
+        "No invalid parameter stored"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No invalid parameter stored",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "ZF-010",
+      "project": "zf",
+      "group": "Z2",
+      "title": "Battery lower and upper limit consistency",
+      "type": "Negative",
+      "objective": "Validate: Battery lower and upper limit consistency. Compare each observed result with the specified criterion.",
+      "pre": "Synthetic configuration rule requires lower limit below upper limit.",
+      "fixture": "20/80%, 90/10% (illustrative)",
+      "steps": [
+        "Save ordered limits",
+        "Submit reversed limits",
+        "Read back record"
+      ],
+      "oracles": [
+        "Valid pair stored",
+        "Rule violation reported",
+        "Valid pair remains unchanged"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Valid pair remains unchanged",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-011",
+      "project": "zf",
+      "group": "Z2",
+      "title": "Required component identifier",
+      "type": "Negative",
+      "objective": "Validate: Required component identifier. Compare each observed result with the specified criterion.",
+      "pre": "Mock component schema requires non-empty ID.",
+      "fixture": "Missing, null, empty ID",
+      "steps": [
+        "Submit each invalid component payload",
+        "Submit valid component ID",
+        "Query component list"
+      ],
+      "oracles": [
+        "Each rejected under required-field rule",
+        "Valid record accepted",
+        "Only valid item appears"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Only valid item appears",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-012",
+      "project": "zf",
+      "group": "Z2",
+      "title": "Component relationship integrity",
+      "type": "Integration",
+      "objective": "Validate: Component relationship integrity. Compare each observed result with the specified criterion.",
+      "pre": "Configuration and supported components exist in synthetic DB.",
+      "fixture": "CFG-103, HMI-01, unknown ID",
+      "steps": [
+        "Assign HMI-01",
+        "Attempt association to unknown ID",
+        "Compare API and DB associations"
+      ],
+      "oracles": [
+        "Relationship persisted",
+        "Invalid reference rejected",
+        "Only valid relationship remains"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Only valid relationship remains",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-013",
+      "project": "zf",
+      "group": "Z3",
+      "title": "Release version consistency",
+      "type": "Integration",
+      "objective": "Validate: Release version consistency. Compare each observed result with the specified criterion.",
+      "pre": "Mock release data accessible in UI and API.",
+      "fixture": "REL-02 version 2.0.1",
+      "steps": [
+        "Open release in UI",
+        "Retrieve release through mock API",
+        "Compare database metadata"
+      ],
+      "oracles": [
+        "Version displayed",
+        "Version matches fixture",
+        "Version and component ID consistent"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Version and component ID consistent",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-014",
+      "project": "zf",
+      "group": "Z3",
+      "title": "Unsupported lifecycle transition",
+      "type": "Negative",
+      "objective": "Validate: Unsupported lifecycle transition. Compare each observed result with the specified criterion.",
+      "pre": "Mock rules prohibit approved to draft without authorized workflow.",
+      "fixture": "REL-03, approved",
+      "steps": [
+        "Read current release status",
+        "Attempt disallowed transition",
+        "Requery release"
+      ],
+      "oracles": [
+        "Approved state confirmed",
+        "Request rejected under example rule",
+        "State unchanged"
+      ],
+      "expected": "All step-level criteria must be met. Final check: State unchanged",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-015",
+      "project": "zf",
+      "group": "Z4",
+      "title": "Unknown production configuration",
+      "type": "Negative",
+      "objective": "Validate: Unknown production configuration. Compare each observed result with the specified criterion.",
+      "pre": "Mock EOL record requires existing configuration reference.",
+      "fixture": "BIKE-02, CFG-UNKNOWN",
+      "steps": [
+        "Capture baseline EOL records",
+        "Submit production record with unknown configuration",
+        "Check stored production records"
+      ],
+      "oracles": [
+        "Baseline count available",
+        "Referential error returned",
+        "No invalid association created"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No invalid association created",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-016",
+      "project": "zf",
+      "group": "Z4",
+      "title": "Component replacement history",
+      "type": "Integration",
+      "objective": "Validate: Component replacement history. Compare each observed result with the specified criterion.",
+      "pre": "Mock service record and supported replacement exist.",
+      "fixture": "BIKE-03, DRIVE-01 → DRIVE-02",
+      "steps": [
+        "Read current component association",
+        "Submit supported replacement in mock workflow",
+        "Retrieve current and history data"
+      ],
+      "oracles": [
+        "DRIVE-01 recorded",
+        "New association recorded",
+        "DRIVE-02 current; prior association traceable according to fixture"
+      ],
+      "expected": "All step-level criteria must be met. Final check: DRIVE-02 current; prior association traceable according to fixture",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-017",
+      "project": "zf",
+      "group": "Z5",
+      "title": "HTTP error contract",
+      "type": "API",
+      "objective": "Validate: HTTP error contract. Compare each observed result with the specified criterion.",
+      "pre": "Mock API defines success, malformed request and missing record responses.",
+      "fixture": "Valid ID, invalid input, missing ID",
+      "steps": [
+        "Call valid example endpoint",
+        "Send malformed input",
+        "Request missing record"
+      ],
+      "oracles": [
+        "Declared success status and schema returned",
+        "Declared client error and error schema returned",
+        "Declared not-found response; no unrelated data"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Declared not-found response; no unrelated data",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "ZF-018",
+      "project": "zf",
+      "group": "Z5",
+      "title": "JSON null and type validation",
+      "type": "API",
+      "objective": "Validate: JSON null and type validation. Compare each observed result with the specified criterion.",
+      "pre": "Example JSON schema defines mandatory string ID and numeric field.",
+      "fixture": "Null ID; numeric field as string",
+      "steps": [
+        "Validate correct fixture",
+        "Validate null required ID",
+        "Validate string instead of numeric field"
+      ],
+      "oracles": [
+        "Schema validation succeeds",
+        "Schema validation fails",
+        "Schema validation fails with relevant field path"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Schema validation fails with relevant field path",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "ZF-019",
+      "project": "zf",
+      "group": "Z5",
+      "title": "Search and special-character handling",
+      "type": "Negative",
+      "objective": "Validate: Search and special-character handling. Compare each observed result with the specified criterion.",
+      "pre": "Mock catalogue contains known names; search rule defined.",
+      "fixture": "City A, literal quote, empty query",
+      "steps": [
+        "Search exact known name",
+        "Search literal special character",
+        "Clear query"
+      ],
+      "oracles": [
+        "Expected matching record returned",
+        "Handled according to documented mock rule, no unhandled error",
+        "Expected unfiltered records displayed"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Expected unfiltered records displayed",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "ZF-020",
+      "project": "zf",
+      "group": "Z5",
+      "title": "UI/API/database persistence consistency",
+      "type": "Integration",
+      "objective": "Validate: UI/API/database persistence consistency. Compare each observed result with the specified criterion.",
+      "pre": "Synthetic writable configuration and read-only DB verification available.",
+      "fixture": "CFG-104, changed display name",
+      "steps": [
+        "Edit name through mock UI",
+        "Retrieve same ID from API",
+        "Query synthetic DB record and reload UI"
+      ],
+      "oracles": [
+        "Update acknowledged",
+        "New name returned",
+        "Name agrees in all layers; unrelated fields unchanged"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Name agrees in all layers; unrelated fields unchanged",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "BENCH-001",
+      "project": "bench",
+      "group": "B1",
+      "title": "USB–CAN interface connection",
+      "type": "Integration",
+      "objective": "Validate: USB–CAN interface connection. Compare each observed result with the specified criterion.",
+      "pre": "Approved stationary bench, compatible interface, authorized operator.",
+      "fixture": "Known readable parameter and supported adapter",
+      "steps": [
+        "Establish connection using approved procedure",
+        "Request known parameter using permitted tool",
+        "Record connection and parameter status"
+      ],
+      "oracles": [
+        "Interface available and connection established",
+        "Valid response received",
+        "Observed response agrees with specified availability"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Observed response agrees with specified availability",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "BENCH-002",
+      "project": "bench",
+      "group": "B2",
+      "title": "Motor parameter readback",
+      "type": "Functional",
+      "objective": "Validate: Motor parameter readback. Compare each observed result with the specified criterion.",
+      "pre": "Approved stationary bench; explicitly writable parameter and safe approved values.",
+      "fixture": "Original A and permitted B (no proprietary values)",
+      "steps": [
+        "Read and record original setting",
+        "Apply permitted change using approved tool",
+        "Read back and restore original as authorized"
+      ],
+      "oracles": [
+        "Baseline value available",
+        "Tool confirms valid operation",
+        "Readback equals B; restoration verified"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Readback equals B; restoration verified",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "BENCH-003",
+      "project": "bench",
+      "group": "B4",
+      "title": "Communication loss and recovery",
+      "type": "Negative",
+      "objective": "Validate: Communication loss and recovery. Compare each observed result with the specified criterion.",
+      "pre": "Stable approved bench at safe state; authorized loss method.",
+      "fixture": "Known signal, loss and restoration event",
+      "steps": [
+        "Read baseline signal",
+        "Introduce approved communication interruption",
+        "Restore connection and read signal"
+      ],
+      "oracles": [
+        "Valid signal available",
+        "Loss behavior matches applicable specification",
+        "Valid data returns within specified recovery criterion"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Valid data returns within specified recovery criterion",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "BENCH-004",
+      "project": "bench",
+      "group": "B3",
+      "title": "Motor data consistency",
+      "type": "Integration",
+      "objective": "Validate: Motor data consistency. Compare each observed result with the specified criterion.",
+      "pre": "Supported motor/HMI and independent reference where available.",
+      "fixture": "Reference RPM and torque at controlled operating point",
+      "steps": [
+        "Record reference and device readings at matched time",
+        "Compare corresponding available HMI signals",
+        "Repeat at second approved operating point"
+      ],
+      "oracles": [
+        "Comparable units and timestamps captured",
+        "Difference within specified tolerance",
+        "No persistent mismatch beyond tolerance"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No persistent mismatch beyond tolerance",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "BENCH-005",
+      "project": "bench",
+      "group": "B1",
+      "title": "Device identity on reconnect",
+      "type": "Functional",
+      "objective": "Validate: Device identity on reconnect. Compare each observed result with the specified criterion.",
+      "pre": "Two supported devices identified; changes only in approved de-energized state.",
+      "fixture": "Device A and B identifiers",
+      "steps": [
+        "Connect A using approved setup",
+        "Prepare B under approved changeover procedure",
+        "Compare current identity with previous"
+      ],
+      "oracles": [
+        "Expected A identity displayed",
+        "Expected B identity displayed after reconnect",
+        "No stale A identification presented as B"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No stale A identification presented as B",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "BENCH-006",
+      "project": "bench",
+      "group": "B2",
+      "title": "Permitted assistance profile selection",
+      "type": "Functional",
+      "objective": "Validate: Permitted assistance profile selection. Compare each observed result with the specified criterion.",
+      "pre": "Supported stationary bench and approved operating modes.",
+      "fixture": "Off, supported modes A and B",
+      "steps": [
+        "Select first allowed mode",
+        "Select second mode in approved test state",
+        "Return to baseline mode"
+      ],
+      "oracles": [
+        "HMI reports selected mode",
+        "Controller/HMI reflect new mode as specified",
+        "Baseline state restored"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Baseline state restored",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "BENCH-007",
+      "project": "bench",
+      "group": "B2",
+      "title": "Parameter persistence after restart",
+      "type": "Functional",
+      "objective": "Validate: Parameter persistence after restart. Compare each observed result with the specified criterion.",
+      "pre": "Approved persistent parameter, safe restart procedure.",
+      "fixture": "Permitted A/B values",
+      "steps": [
+        "Record baseline and apply permitted change",
+        "Restart according to approved procedure",
+        "Read parameter and restore baseline"
+      ],
+      "oracles": [
+        "Readback confirms B",
+        "Controller initializes without unexpected fault",
+        "Persistent value matches specification and original restored"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Persistent value matches specification and original restored",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "BENCH-008",
+      "project": "bench",
+      "group": "B3",
+      "title": "Torque reference comparison",
+      "type": "Functional",
+      "objective": "Validate: Torque reference comparison. Compare each observed result with the specified criterion.",
+      "pre": "Approved instrumented bench and valid calibrated reference, if available.",
+      "fixture": "Two approved load points; tolerance per specification",
+      "steps": [
+        "Record reference torque at first point",
+        "Record reported torque at matching time",
+        "Repeat at second point and compare"
+      ],
+      "oracles": [
+        "Stable measurement in correct unit",
+        "Comparable device value obtained",
+        "Differences meet applicable tolerance"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Differences meet applicable tolerance",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "BENCH-009",
+      "project": "bench",
+      "group": "B3",
+      "title": "Rotational speed comparison",
+      "type": "Functional",
+      "objective": "Validate: Rotational speed comparison. Compare each observed result with the specified criterion.",
+      "pre": "Approved bench and known RPM reference.",
+      "fixture": "Two approved speed points",
+      "steps": [
+        "Capture reference RPM and reported RPM",
+        "Compare values at first point",
+        "Repeat at second point"
+      ],
+      "oracles": [
+        "Measurements time-aligned",
+        "Difference within specified tolerance",
+        "Second comparison meets tolerance"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Second comparison meets tolerance",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "BENCH-010",
+      "project": "bench",
+      "group": "B3",
+      "title": "Battery state-of-charge consistency",
+      "type": "Functional",
+      "objective": "Validate: Battery state-of-charge consistency. Compare each observed result with the specified criterion.",
+      "pre": "Supported battery; reference SoC available via approved tool.",
+      "fixture": "Two observed SoC states",
+      "steps": [
+        "Read reference SoC",
+        "Observe HMI SoC at corresponding time",
+        "Compare using specified rounding/tolerance"
+      ],
+      "oracles": [
+        "Value valid and timestamp recorded",
+        "Display value available",
+        "Values consistent; stale data not mistaken for current"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Values consistent; stale data not mistaken for current",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "BENCH-011",
+      "project": "bench",
+      "group": "B3",
+      "title": "Remaining range display consistency",
+      "type": "Functional",
+      "objective": "Validate: Remaining range display consistency. Compare each observed result with the specified criterion.",
+      "pre": "Supported system exposes range estimate; reference estimate available.",
+      "fixture": "Two approved system states",
+      "steps": [
+        "Read reference estimated range",
+        "Read display estimate",
+        "Compare under same conditions"
+      ],
+      "oracles": [
+        "Units and input state recorded",
+        "Comparable estimate available",
+        "Values agree within specified rounding; not treated as actual measured range"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Values agree within specified rounding; not treated as actual measured range",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "BENCH-012",
+      "project": "bench",
+      "group": "B4",
+      "title": "Communication timeout indication",
+      "type": "Negative",
+      "objective": "Validate: Communication timeout indication. Compare each observed result with the specified criterion.",
+      "pre": "Safe bench state; approved method for controlled loss.",
+      "fixture": "Known data stream; specified timeout",
+      "steps": [
+        "Confirm signal available",
+        "Introduce approved interruption",
+        "Observe status and restore"
+      ],
+      "oracles": [
+        "Baseline normal state recorded",
+        "Missing signal detected according to timeout requirement",
+        "Unavailable/stale status handled as specified; link restored"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Unavailable/stale status handled as specified; link restored",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "BENCH-013",
+      "project": "bench",
+      "group": "B4",
+      "title": "Repeated reconnection stability",
+      "type": "Regression",
+      "objective": "Validate: Repeated reconnection stability. Compare each observed result with the specified criterion.",
+      "pre": "Approved stationary setup; repeated connection operation permitted.",
+      "fixture": "Three example cycles",
+      "steps": [
+        "Establish and record baseline",
+        "Repeat approved disconnect/reconnect three times",
+        "Compare post-cycle signal and status"
+      ],
+      "oracles": [
+        "Valid communication confirmed",
+        "Each cycle recovers per specification",
+        "No persistent incorrect state observed"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No persistent incorrect state observed",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "BENCH-014",
+      "project": "bench",
+      "group": "B5",
+      "title": "Diagnostic error readout",
+      "type": "Functional",
+      "objective": "Validate: Diagnostic error readout. Compare each observed result with the specified criterion.",
+      "pre": "Approved diagnostics tool and known safe test fault or stored code.",
+      "fixture": "Approved reference fault identifier",
+      "steps": [
+        "Read baseline diagnostic status",
+        "Read stored or approved test fault",
+        "Record status after approved recovery"
+      ],
+      "oracles": [
+        "Initial status recorded",
+        "Returned code matches reference mapping if available",
+        "Current or stored state follows specification"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Current or stored state follows specification",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "BENCH-015",
+      "project": "bench",
+      "group": "B5",
+      "title": "Diagnostic indication consistency",
+      "type": "Integration",
+      "objective": "Validate: Diagnostic indication consistency. Compare each observed result with the specified criterion.",
+      "pre": "Known safe diagnostic condition and supported HMI.",
+      "fixture": "Reference fault status and HMI indication",
+      "steps": [
+        "Read diagnostic condition through approved tool",
+        "Inspect HMI indication",
+        "Compare after approved recovery"
+      ],
+      "oracles": [
+        "Fault identity/status available",
+        "Specified user-facing warning shown if applicable",
+        "Warning/state changes according to documented rule"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Warning/state changes according to documented rule",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "BENCH-016",
+      "project": "bench",
+      "group": "B5",
+      "title": "Firmware version update verification",
+      "type": "Regression",
+      "objective": "Validate: Firmware version update verification. Compare each observed result with the specified criterion.",
+      "pre": "Approved firmware, equipment and authorized update procedure.",
+      "fixture": "Approved versions A and B",
+      "steps": [
+        "Record current version and baseline health",
+        "Perform approved firmware installation",
+        "Verify version, restart and core behavior"
+      ],
+      "oracles": [
+        "A and baseline recorded",
+        "Update completes per procedure",
+        "B reported and required functions meet acceptance criteria"
+      ],
+      "expected": "All step-level criteria must be met. Final check: B reported and required functions meet acceptance criteria",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "BENCH-017",
+      "project": "bench",
+      "group": "B6",
+      "title": "Supported motor changeover",
+      "type": "Compatibility",
+      "objective": "Validate: Supported motor changeover. Compare each observed result with the specified criterion.",
+      "pre": "Two documented supported motor configurations; authorized de-energized changeover.",
+      "fixture": "Motor A and B",
+      "steps": [
+        "Record baseline A identification and functions",
+        "Perform approved changeover to B",
+        "Check available telemetry and HMI"
+      ],
+      "oracles": [
+        "A behaves per approved baseline",
+        "B correctly identified",
+        "Supported functions operate as specified"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Supported functions operate as specified",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "BENCH-018",
+      "project": "bench",
+      "group": "B6",
+      "title": "Supported battery changeover",
+      "type": "Compatibility",
+      "objective": "Validate: Supported battery changeover. Compare each observed result with the specified criterion.",
+      "pre": "Two documented compatible batteries; approved de-energized handling procedure.",
+      "fixture": "Battery A and B",
+      "steps": [
+        "Record A identity and SoC",
+        "Perform approved changeover to B",
+        "Compare available battery data and HMI"
+      ],
+      "oracles": [
+        "Reference A captured",
+        "B recognized under supported setup",
+        "B data displayed without stale A values"
+      ],
+      "expected": "All step-level criteria must be met. Final check: B data displayed without stale A values",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "SIG-001",
+      "project": "sigma",
+      "group": "S1",
+      "title": "ANT+ sensor discovery",
+      "type": "Integration",
+      "objective": "Validate: ANT+ sensor discovery. Compare each observed result with the specified criterion.",
+      "pre": "Physical ROX or approved receiver, compatible simulator and profile.",
+      "fixture": "Synthetic sensor ID and profile",
+      "steps": [
+        "Start compatible simulated sensor broadcast",
+        "Search and select on receiver",
+        "Observe initial received data"
+      ],
+      "oracles": [
+        "Sensor available for discovery",
+        "Expected compatible sensor recognized",
+        "Supported sensor field displayed per profile"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Supported sensor field displayed per profile",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-002",
+      "project": "sigma",
+      "group": "S1",
+      "title": "Cadence signal validation",
+      "type": "Functional",
+      "objective": "Validate: Cadence signal validation. Compare each observed result with the specified criterion.",
+      "pre": "Supported cadence simulation and physical receiver.",
+      "fixture": "85 RPM illustrative reference",
+      "steps": [
+        "Connect compatible simulated cadence sensor",
+        "Set stable example cadence to 85 RPM",
+        "Compare displayed cadence after stabilization"
+      ],
+      "oracles": [
+        "Sensor connected",
+        "Reference input stable",
+        "Difference within applicable tolerance; no actual measurement claimed"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Difference within applicable tolerance; no actual measurement claimed",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "SIG-003",
+      "project": "sigma",
+      "group": "S2",
+      "title": "BLE discovery and reconnection",
+      "type": "Negative",
+      "objective": "Validate: BLE discovery and reconnection. Compare each observed result with the specified criterion.",
+      "pre": "Compatible BLE peripheral and receiver; controlled loss available.",
+      "fixture": "Known peripheral identity",
+      "steps": [
+        "Discover and connect to peripheral",
+        "Introduce controlled link interruption",
+        "Restore availability and reconnect"
+      ],
+      "oracles": [
+        "Expected identity connected",
+        "Loss indicated as specified",
+        "Data resumes according to expected recovery rule"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Data resumes according to expected recovery rule",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-004",
+      "project": "sigma",
+      "group": "S5",
+      "title": "Firmware post-update regression",
+      "type": "Regression",
+      "objective": "Validate: Firmware post-update regression. Compare each observed result with the specified criterion.",
+      "pre": "Approved physical device and test firmware versions.",
+      "fixture": "Approved version A and B; baseline test checklist",
+      "steps": [
+        "Record baseline functions and install B as authorized",
+        "Verify boot and reported version",
+        "Repeat navigation and sensor checks"
+      ],
+      "oracles": [
+        "Installation completes per procedure",
+        "B reported and device operational",
+        "Selected functions meet their acceptance criteria"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Selected functions meet their acceptance criteria",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-005",
+      "project": "sigma",
+      "group": "S4",
+      "title": "GNSS rerouting",
+      "type": "Functional",
+      "objective": "Validate: GNSS rerouting. Compare each observed result with the specified criterion.",
+      "pre": "Approved safe field route or suitable replay environment; map available.",
+      "fixture": "Synthetic route with planned deviation",
+      "steps": [
+        "Load route and obtain valid positioning",
+        "Follow safe planned deviation or replay",
+        "Observe revised route"
+      ],
+      "oracles": [
+        "Initial guidance available",
+        "Deviation recognized under specified conditions",
+        "Updated guidance consistent with available road network and destination"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Updated guidance consistent with available road network and destination",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "SIG-006",
+      "project": "sigma",
+      "group": "S1",
+      "title": "Speed sensor reference validation",
+      "type": "Functional",
+      "objective": "Validate: Speed sensor reference validation. Compare each observed result with the specified criterion.",
+      "pre": "Compatible ANT+ simulator/profile and wheel-circumference setting.",
+      "fixture": "20 and 30 km/h reference using correct profile inputs",
+      "steps": [
+        "Set reference profile input for first speed",
+        "Observe device speed after stabilization",
+        "Change to second speed and compare"
+      ],
+      "oracles": [
+        "Simulator reference established",
+        "Display agrees within applicable tolerance",
+        "New value updates and meets tolerance"
+      ],
+      "expected": "All step-level criteria must be met. Final check: New value updates and meets tolerance",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "SIG-007",
+      "project": "sigma",
+      "group": "S1",
+      "title": "Heart rate reference validation",
+      "type": "Functional",
+      "objective": "Validate: Heart rate reference validation. Compare each observed result with the specified criterion.",
+      "pre": "Compatible simulated heart-rate profile and receiver.",
+      "fixture": "100 and 145 BPM synthetic values",
+      "steps": [
+        "Connect simulated HR sensor",
+        "Transmit first stable reference",
+        "Change to second reference"
+      ],
+      "oracles": [
+        "Correct sensor selected",
+        "Display agrees within specified tolerance",
+        "New value appears within applicable update rule"
+      ],
+      "expected": "All step-level criteria must be met. Final check: New value appears within applicable update rule",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "SIG-008",
+      "project": "sigma",
+      "group": "S1",
+      "title": "Power meter reference validation",
+      "type": "Functional",
+      "objective": "Validate: Power meter reference validation. Compare each observed result with the specified criterion.",
+      "pre": "Compatible ANT+ power simulator and receiver.",
+      "fixture": "100 and 180 W synthetic values",
+      "steps": [
+        "Pair simulated power meter",
+        "Transmit stable first power reference",
+        "Change reference and compare"
+      ],
+      "oracles": [
+        "Sensor recognized",
+        "Displayed configured field matches relevant averaging mode",
+        "Display tracks expected value within specification"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Display tracks expected value within specification",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "SIG-009",
+      "project": "sigma",
+      "group": "S1",
+      "title": "Multiple sensor association",
+      "type": "Integration",
+      "objective": "Validate: Multiple sensor association. Compare each observed result with the specified criterion.",
+      "pre": "Supported simultaneous profiles and unique sensor IDs.",
+      "fixture": "Speed A, cadence B, HR C",
+      "steps": [
+        "Connect supported sensor set",
+        "Vary one signal while others stable",
+        "Inspect associations"
+      ],
+      "oracles": [
+        "Each expected device listed",
+        "Correct field changes only as specified",
+        "No cross-assignment of sensor IDs or fields"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No cross-assignment of sensor IDs or fields",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-010",
+      "project": "sigma",
+      "group": "S1",
+      "title": "Sensor data timeout and recovery",
+      "type": "Negative",
+      "objective": "Validate: Sensor data timeout and recovery. Compare each observed result with the specified criterion.",
+      "pre": "Compatible simulated sensor, known update/timeout criterion.",
+      "fixture": "Stable reference then controlled broadcast stop",
+      "steps": [
+        "Confirm stable received signal",
+        "Stop simulated broadcast",
+        "Resume broadcast"
+      ],
+      "oracles": [
+        "Valid field displayed",
+        "Unavailable or stale state handled per requirement",
+        "Signal resumes according to recovery requirement"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Signal resumes according to recovery requirement",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-011",
+      "project": "sigma",
+      "group": "S2",
+      "title": "BLE advertising and identity inspection",
+      "type": "Functional",
+      "objective": "Validate: BLE advertising and identity inspection. Compare each observed result with the specified criterion.",
+      "pre": "Authorized BLE test peripheral; nRF Connect or equivalent.",
+      "fixture": "Example advertised name and service UUID from fixture",
+      "steps": [
+        "Scan in test utility",
+        "Inspect advertising information",
+        "Compare target identity before connect"
+      ],
+      "oracles": [
+        "Expected peripheral appears",
+        "Available fields match reference fixture",
+        "Correct test device selected; exact proprietary IDs not assumed"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Correct test device selected; exact proprietary IDs not assumed",
+      "scope": "Example nRF Connect inspection; exact historical advertising fields and operations are not confirmed.",
+      "priority": "Medium"
+    },
+    {
+      "id": "SIG-012",
+      "project": "sigma",
+      "group": "S2",
+      "title": "GATT service discovery",
+      "type": "API",
+      "objective": "Validate: GATT service discovery. Compare each observed result with the specified criterion.",
+      "pre": "Independent compatible BLE test peripheral with declared GATT profile.",
+      "fixture": "Example standard Battery Service 0x180F",
+      "steps": [
+        "Connect test utility to peripheral",
+        "Discover services and characteristics",
+        "Compare properties with fixture"
+      ],
+      "oracles": [
+        "Connection established",
+        "Declared service and characteristic exposed",
+        "Read/notify capabilities match declared profile"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Read/notify capabilities match declared profile",
+      "scope": "Independent public-profile BLE example using a separate test peripheral; not claimed as historical ROX GATT operations.",
+      "priority": "Medium"
+    },
+    {
+      "id": "SIG-013",
+      "project": "sigma",
+      "group": "S2",
+      "title": "GATT battery characteristic read",
+      "type": "Functional",
+      "objective": "Validate: GATT battery characteristic read. Compare each observed result with the specified criterion.",
+      "pre": "Independent test peripheral explicitly implements readable Battery Level.",
+      "fixture": "0x2A19, synthetic 76% (0x4C)",
+      "steps": [
+        "Connect and discover Battery Service",
+        "Read Battery Level",
+        "Decode and compare"
+      ],
+      "oracles": [
+        "Expected readable characteristic present",
+        "One-byte value returned as defined by fixture",
+        "76% matches reference; no ROX-specific GATT claim"
+      ],
+      "expected": "All step-level criteria must be met. Final check: 76% matches reference; no ROX-specific GATT claim",
+      "scope": "Independent public-profile BLE example using a separate test peripheral; not claimed as historical ROX GATT operations.",
+      "priority": "Medium"
+    },
+    {
+      "id": "SIG-014",
+      "project": "sigma",
+      "group": "S2",
+      "title": "GATT notification update",
+      "type": "Integration",
+      "objective": "Validate: GATT notification update. Compare each observed result with the specified criterion.",
+      "pre": "Independent test peripheral supports notifications for Battery Level.",
+      "fixture": "Synthetic 76% → 70%",
+      "steps": [
+        "Subscribe to declared notification characteristic",
+        "Change synthetic peripheral value",
+        "Decode and compare new value"
+      ],
+      "oracles": [
+        "Subscription enabled",
+        "Expected notification received according to fixture",
+        "70% matches reference, old value not reported as current"
+      ],
+      "expected": "All step-level criteria must be met. Final check: 70% matches reference, old value not reported as current",
+      "scope": "Independent public-profile BLE example using a separate test peripheral; not claimed as historical ROX GATT operations.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-015",
+      "project": "sigma",
+      "group": "S3",
+      "title": "eBike telemetry display",
+      "type": "Integration",
+      "objective": "Validate: eBike telemetry display. Compare each observed result with the specified criterion.",
+      "pre": "Documented compatible eBike system and receiver.",
+      "fixture": "Available SoC, range, assistance state",
+      "steps": [
+        "Connect supported eBike",
+        "Read available reference values",
+        "Compare corresponding ROX fields"
+      ],
+      "oracles": [
+        "Connection established",
+        "Reference data and units recorded",
+        "Values agree within specified tolerance and rounding"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Values agree within specified tolerance and rounding",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-016",
+      "project": "sigma",
+      "group": "S3",
+      "title": "MAHLE X20 connection regression",
+      "type": "Regression",
+      "objective": "Validate: MAHLE X20 connection regression. Compare each observed result with the specified criterion.",
+      "pre": "Compatible MAHLE X20 setup and approved relevant ROX firmware.",
+      "fixture": "Expected LEV discovery and connection; public V1.60 note",
+      "steps": [
+        "Search for compatible system",
+        "Establish supported connection",
+        "Observe telemetry and reconnect behavior"
+      ],
+      "oracles": [
+        "Target discovered as specified",
+        "Connection succeeds under supported combination",
+        "Applicable data and recovery meet acceptance criteria; no historical outcome asserted"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Applicable data and recovery meet acceptance criteria; no historical outcome asserted",
+      "scope": "Reconstructed regression example from public SIGMA V1.60 release notes and reported integration context; no original execution outcome.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-017",
+      "project": "sigma",
+      "group": "S3",
+      "title": "Shimano Di2 data integration",
+      "type": "Integration",
+      "objective": "Validate: Shimano Di2 data integration. Compare each observed result with the specified criterion.",
+      "pre": "Documented compatible electronic shifting system and safe stationary setup.",
+      "fixture": "Supported gear position reference",
+      "steps": [
+        "Connect supported system",
+        "Observe authorized gear-state changes",
+        "Compare displayed gear information"
+      ],
+      "oracles": [
+        "System recognized",
+        "Reference transitions available",
+        "Supported field agrees with reference"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Supported field agrees with reference",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-018",
+      "project": "sigma",
+      "group": "S4",
+      "title": "GNSS position plausibility",
+      "type": "Functional",
+      "objective": "Validate: GNSS position plausibility. Compare each observed result with the specified criterion.",
+      "pre": "Safe field route, valid GNSS conditions and independent reference.",
+      "fixture": "Reference checkpoints; tolerance per specification",
+      "steps": [
+        "Acquire position in suitable environment",
+        "Record reference and device positions at checkpoints",
+        "Compare position errors"
+      ],
+      "oracles": [
+        "Valid fix established",
+        "Comparable coordinates and timestamps collected",
+        "Errors within applicable criterion; no false precision claimed"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Errors within applicable criterion; no false precision claimed",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "SIG-019",
+      "project": "sigma",
+      "group": "S4",
+      "title": "Offline map navigation",
+      "type": "Functional",
+      "objective": "Validate: Offline map navigation. Compare each observed result with the specified criterion.",
+      "pre": "Required map and route available locally; supported offline mode.",
+      "fixture": "Example stored route",
+      "steps": [
+        "Verify map and route downloaded",
+        "Disable network in approved test setup",
+        "Start supported offline guidance"
+      ],
+      "oracles": [
+        "Local assets present",
+        "Online services unavailable",
+        "Available offline functions work as specified"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Available offline functions work as specified",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "SIG-020",
+      "project": "sigma",
+      "group": "S4",
+      "title": "GPX/FIT data consistency",
+      "type": "Integration",
+      "objective": "Validate: GPX/FIT data consistency. Compare each observed result with the specified criterion.",
+      "pre": "Supported file formats and known valid synthetic sample files.",
+      "fixture": "GPX route; FIT activity fixture",
+      "steps": [
+        "Import or load supported GPX route",
+        "Record or transfer supported FIT activity",
+        "Compare parsed fields with fixture"
+      ],
+      "oracles": [
+        "Expected route points and geometry available",
+        "Expected activity file available",
+        "Supported fields, units and timestamps consistent"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Supported fields, units and timestamps consistent",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-021",
+      "project": "sigma",
+      "group": "S5",
+      "title": "Firmware restart and reset behavior",
+      "type": "Regression",
+      "objective": "Validate: Firmware restart and reset behavior. Compare each observed result with the specified criterion.",
+      "pre": "Approved test unit; backup and reset authorized.",
+      "fixture": "Baseline settings and documented reset defaults",
+      "steps": [
+        "Restart device",
+        "Perform authorized factory reset",
+        "Check setup and core functionality"
+      ],
+      "oracles": [
+        "Expected persistent settings retained",
+        "Reset completes and documented defaults restored",
+        "Device returns to supported setup state"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Device returns to supported setup state",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-022",
+      "project": "sigma",
+      "group": "S5",
+      "title": "Wi-Fi connectivity and synchronization",
+      "type": "Integration",
+      "objective": "Validate: Wi-Fi connectivity and synchronization. Compare each observed result with the specified criterion.",
+      "pre": "Authorized test network; supported Wi-Fi function.",
+      "fixture": "Known test network and sync item",
+      "steps": [
+        "Connect device to test network",
+        "Perform supported Wi-Fi transfer/sync",
+        "Disconnect and restore network"
+      ],
+      "oracles": [
+        "Expected network state established",
+        "Expected data transfer completes",
+        "Recovery behavior follows specification"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Recovery behavior follows specification",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-023",
+      "project": "sigma",
+      "group": "S6",
+      "title": "SIGMA RIDE activity synchronization",
+      "type": "Integration",
+      "objective": "Validate: SIGMA RIDE activity synchronization. Compare each observed result with the specified criterion.",
+      "pre": "Compatible app/firmware and authorized test account.",
+      "fixture": "Synthetic activity with known distance and time",
+      "steps": [
+        "Pair device and app",
+        "Synchronize test activity",
+        "Compare supported fields against source"
+      ],
+      "oracles": [
+        "Expected connection established",
+        "Activity appears once in app",
+        "Values match documented conversions and tolerances"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Values match documented conversions and tolerances",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "SIG-024",
+      "project": "sigma",
+      "group": "S6",
+      "title": "Physical controls and display response",
+      "type": "Functional",
+      "objective": "Validate: Physical controls and display response. Compare each observed result with the specified criterion.",
+      "pre": "Approved physical test unit with normal power state.",
+      "fixture": "Touch, supported buttons and ambient-light variation",
+      "steps": [
+        "Exercise supported touch actions",
+        "Operate documented physical buttons",
+        "Check readability/brightness in controlled light"
+      ],
+      "oracles": [
+        "Expected UI responses observed",
+        "Mapped functions invoked correctly",
+        "Behavior meets device specification; no electrical-level claim"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Behavior meets device specification; no electrical-level claim",
+      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "APP-001",
+      "project": "zfbike",
+      "group": "A1",
+      "title": "Vehicle telemetry consistency",
+      "type": "Integration",
+      "objective": "Validate vehicle telemetry consistency against the declared reference and step-level criteria.",
+      "pre": "Compatible stationary vehicle, approved reference display and connected mobile app.",
+      "fixture": "SoC 76%, assistance level 2, reference speed 0 km/h",
+      "steps": [
+        "Record reference values",
+        "Read app dashboard",
+        "Compare simultaneous readings"
+      ],
+      "oracles": [
+        "Reference values documented; units identified",
+        "Available signals are present with expected units",
+        "Values agree within specified tolerances"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Values agree within specified tolerances",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "APP-002",
+      "project": "zfbike",
+      "group": "A1",
+      "title": "Vehicle discovery and pairing",
+      "type": "Functional",
+      "objective": "Validate vehicle discovery and pairing against the declared reference and step-level criteria.",
+      "pre": "Supported vehicle available in approved pairing state; phone permissions granted.",
+      "fixture": "Vehicle A and unrelated peripheral B",
+      "steps": [
+        "Scan for vehicles",
+        "Select A and complete approved pairing",
+        "Inspect dashboard identity"
+      ],
+      "oracles": [
+        "Supported vehicle A is discoverable",
+        "App identifies A and establishes connection",
+        "A is selected; B is not associated"
+      ],
+      "expected": "All step-level criteria must be met. Final check: A is selected; B is not associated",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "APP-003",
+      "project": "zfbike",
+      "group": "A1",
+      "title": "Mobile link loss and recovery",
+      "type": "Recovery",
+      "objective": "Validate mobile link loss and recovery against the declared reference and step-level criteria.",
+      "pre": "Vehicle safely stationary; app connected.",
+      "fixture": "Synthetic interruption and restoration",
+      "steps": [
+        "Record connected dashboard",
+        "Interrupt link using approved method",
+        "Restore connection"
+      ],
+      "oracles": [
+        "Fresh vehicle data visible",
+        "Disconnected or stale state indicated per specification",
+        "Fresh readings resume without duplicate vehicle association"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Fresh readings resume without duplicate vehicle association",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "APP-004",
+      "project": "zfbike",
+      "group": "A2",
+      "title": "Assistance level display",
+      "type": "Functional",
+      "objective": "Validate assistance level display against the declared reference and step-level criteria.",
+      "pre": "Supported drive and app with read-only telemetry; safe bench state.",
+      "fixture": "Reference modes 1, 2, 3",
+      "steps": [
+        "Select mode 1 using approved control",
+        "Change to modes 2 and 3",
+        "Compare app labels after each change"
+      ],
+      "oracles": [
+        "Reference reports mode 1",
+        "Each reference mode changes as expected",
+        "Displayed mode agrees with reference"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Displayed mode agrees with reference",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "APP-005",
+      "project": "zfbike",
+      "group": "A2",
+      "title": "Android and iOS parity",
+      "type": "Compatibility",
+      "objective": "Validate android and iOS parity against the declared reference and step-level criteria.",
+      "pre": "Approved Android and iOS versions; same supported drive; sequential sessions.",
+      "fixture": "Same vehicle and fixed SoC fixture",
+      "steps": [
+        "Pair Android and record supported signals",
+        "End session and repeat on iOS",
+        "Compare shared functions"
+      ],
+      "oracles": [
+        "Expected Android feature set available",
+        "Expected iOS feature set available",
+        "Shared values and units agree; platform exceptions documented"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Shared values and units agree; platform exceptions documented",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "APP-006",
+      "project": "zfbike",
+      "group": "A2",
+      "title": "Post-update app regression",
+      "type": "Regression",
+      "objective": "Validate post-update app regression against the declared reference and step-level criteria.",
+      "pre": "Approved baseline and updated application builds; compatible vehicle.",
+      "fixture": "Baseline and candidate app builds",
+      "steps": [
+        "Record baseline connection and navigation behavior",
+        "Install candidate and reconnect",
+        "Repeat dashboard and route smoke checks"
+      ],
+      "oracles": [
+        "Baseline observations recorded",
+        "Candidate starts and connects per specification",
+        "No unexpected regression against approved baseline"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No unexpected regression against approved baseline",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "FAN-001",
+      "project": "fantic",
+      "group": "F1",
+      "title": "Drive-system compatibility",
+      "type": "Compatibility",
+      "objective": "Validate drive-system compatibility against the declared reference and step-level criteria.",
+      "pre": "Documented supported drive/app combinations and safe stationary setup.",
+      "fixture": "Brose, Yamaha and TQ variants only if supported",
+      "steps": [
+        "Select each approved combination",
+        "Connect app sequentially",
+        "Compare available functions with compatibility matrix"
+      ],
+      "oracles": [
+        "Model and firmware identities recorded",
+        "Supported connection succeeds for each combination",
+        "Only documented capabilities are expected; deviations recorded"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Only documented capabilities are expected; deviations recorded",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "FAN-002",
+      "project": "fantic",
+      "group": "F1",
+      "title": "Brose telemetry mapping",
+      "type": "Integration",
+      "objective": "Validate brose telemetry mapping against the declared reference and step-level criteria.",
+      "pre": "Supported Brose drive and compatible display; reference available.",
+      "fixture": "SoC 60%, speed 0, assistance mode fixture",
+      "steps": [
+        "Connect to Brose system",
+        "Read battery and assistance data",
+        "Compare with display"
+      ],
+      "oracles": [
+        "Correct drive identified",
+        "Supported values delivered to dashboard",
+        "Values and units agree within applicable tolerance"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Values and units agree within applicable tolerance",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "FAN-003",
+      "project": "fantic",
+      "group": "F1",
+      "title": "Yamaha interface integration",
+      "type": "Integration",
+      "objective": "Validate yamaha interface integration against the declared reference and step-level criteria.",
+      "pre": "Approved Yamaha Display C or Interface X configuration as applicable.",
+      "fixture": "Supported Yamaha interface and reference readings",
+      "steps": [
+        "Identify interface and version",
+        "Pair and open dashboard",
+        "Compare reported range and SoC"
+      ],
+      "oracles": [
+        "Matches approved compatibility list",
+        "Documented functions available",
+        "Agreement within documented tolerances"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Agreement within documented tolerances",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "FAN-004",
+      "project": "fantic",
+      "group": "F1",
+      "title": "TQ HPR50 firmware compatibility",
+      "type": "Compatibility",
+      "objective": "Validate tQ HPR50 firmware compatibility against the declared reference and step-level criteria.",
+      "pre": "Approved TQ hardware and two supported firmware versions available sequentially.",
+      "fixture": "Version A and B; no arbitrary flashing",
+      "steps": [
+        "Record version A connection behavior",
+        "Repeat using approved version B environment",
+        "Compare outcomes against matrix"
+      ],
+      "oracles": [
+        "Expected features verified for A",
+        "B recognized with documented feature set",
+        "No unsupported feature assumed; regression discrepancies recorded"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No unsupported feature assumed; regression discrepancies recorded",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "FAN-005",
+      "project": "fantic",
+      "group": "F2",
+      "title": "Supported motor tuning readback",
+      "type": "Functional",
+      "objective": "Validate supported motor tuning readback against the declared reference and step-level criteria.",
+      "pre": "Approved tuning-capable configuration; stationary system; permitted parameter range specified.",
+      "fixture": "Synthetic profile P1 to P2, no physical calibration values",
+      "steps": [
+        "Read current profile",
+        "Select a permitted profile via approved app function",
+        "Read back and restore baseline"
+      ],
+      "oracles": [
+        "Current value displayed correctly",
+        "Change acknowledged according to contract",
+        "New value verified; baseline restored"
+      ],
+      "expected": "All step-level criteria must be met. Final check: New value verified; baseline restored",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "FAN-006",
+      "project": "fantic",
+      "group": "F2",
+      "title": "Unsupported tuning capability",
+      "type": "Negative",
+      "objective": "Validate unsupported tuning capability against the declared reference and step-level criteria.",
+      "pre": "Drive variant without documented tuning support; stationary setup.",
+      "fixture": "Unsupported feature flag in mock fixture",
+      "steps": [
+        "Connect supported basic telemetry variant",
+        "Inspect tuning screen",
+        "Attempt mock unsupported request"
+      ],
+      "oracles": [
+        "Base dashboard available",
+        "Unsupported function hidden or disabled per contract",
+        "No tuning change persisted; appropriate error reported"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No tuning change persisted; appropriate error reported",
+      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "priority": "High"
+    },
+    {
+      "id": "FAN-007",
+      "project": "fantic",
+      "group": "F2",
+      "title": "GPX import and navigation",
+      "type": "Functional",
+      "objective": "Validate gPX import and navigation against the declared reference and step-level criteria.",
+      "pre": "Known valid GPX fixture and compatible offline map available.",
+      "fixture": "Three synthetic waypoints on connected roads",
+      "steps": [
+        "Import GPX",
+        "Start supported navigation mode",
+        "Compare displayed path to fixture"
+      ],
+      "oracles": [
+        "Track geometry and name loaded",
+        "Route guidance available according to product contract",
+        "Waypoint order preserved within map matching criteria"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Waypoint order preserved within map matching criteria",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "FAN-008",
+      "project": "fantic",
+      "group": "F2",
+      "title": "Customer connectivity issue retest",
+      "type": "Recovery",
+      "objective": "Validate customer connectivity issue retest against the declared reference and step-level criteria.",
+      "pre": "Synthetic reproduction based on generic reported connection issues; candidate build available.",
+      "fixture": "Supported drive, controlled reconnect sequence",
+      "steps": [
+        "Execute baseline reproduction steps",
+        "Repeat sequence on candidate",
+        "Compare against acceptance rule"
+      ],
+      "oracles": [
+        "Baseline observations captured without assuming failure",
+        "Observed candidate behavior captured",
+        "Recovery meets documented criteria; unrelated telemetry remains correct"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Recovery meets documented criteria; unrelated telemetry remains correct",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "FIS-001",
+      "project": "fischer",
+      "group": "I1",
+      "title": "Battery dashboard data",
+      "type": "Functional",
+      "objective": "Validate battery dashboard data against the declared reference and step-level criteria.",
+      "pre": "Compatible connected e-bike and known reference battery reading.",
+      "fixture": "SoC 64% at rest",
+      "steps": [
+        "Record reference battery value",
+        "Open dashboard",
+        "Compare readings"
+      ],
+      "oracles": [
+        "Value and timestamp documented",
+        "Battery data available with correct unit",
+        "Agreement within approved tolerance"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Agreement within approved tolerance",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "FIS-002",
+      "project": "fischer",
+      "group": "I1",
+      "title": "Vehicle identity association",
+      "type": "Integration",
+      "objective": "Validate vehicle identity association against the declared reference and step-level criteria.",
+      "pre": "Two supported vehicles available sequentially; app reset to known state.",
+      "fixture": "Vehicle A and B with distinct synthetic identifiers",
+      "steps": [
+        "Pair A",
+        "End session and pair B",
+        "Inspect displayed vehicle data"
+      ],
+      "oracles": [
+        "Dashboard associated with A",
+        "B identity replaces active selection",
+        "No telemetry from A presented as B"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No telemetry from A presented as B",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "FIS-003",
+      "project": "fischer",
+      "group": "I1",
+      "title": "BLE connection interruption",
+      "type": "Recovery",
+      "objective": "Validate bLE connection interruption against the declared reference and step-level criteria.",
+      "pre": "Stationary compatible drive with stable app session.",
+      "fixture": "Approved link loss and restore sequence",
+      "steps": [
+        "Observe current dashboard",
+        "Interrupt connection safely",
+        "Reconnect"
+      ],
+      "oracles": [
+        "Fresh values visible",
+        "Stale/unavailable data indicated per contract",
+        "Current vehicle data refreshed; no stale identity"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Current vehicle data refreshed; no stale identity",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "FIS-004",
+      "project": "fischer",
+      "group": "I2",
+      "title": "Multi-display compatibility",
+      "type": "Compatibility",
+      "objective": "Validate multi-display compatibility against the declared reference and step-level criteria.",
+      "pre": "Supported Brose, Bafang, King-Meter or Marquardt configurations per actual matrix.",
+      "fixture": "Two approved display variants",
+      "steps": [
+        "Connect first variant",
+        "Repeat for second variant",
+        "Compare common telemetry"
+      ],
+      "oracles": [
+        "Documented features available",
+        "Expected feature differences respected",
+        "Shared values match their respective references"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Shared values match their respective references",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "FIS-005",
+      "project": "fischer",
+      "group": "I2",
+      "title": "Offline map and route import",
+      "type": "Functional",
+      "objective": "Validate offline map and route import against the declared reference and step-level criteria.",
+      "pre": "Downloaded map and valid synthetic GPX available.",
+      "fixture": "Offline route with three waypoints",
+      "steps": [
+        "Import route while online or as supported",
+        "Disable network in controlled setup",
+        "Open route and inspect guidance"
+      ],
+      "oracles": [
+        "Track stored locally",
+        "Offline mode indicated if required",
+        "Supported offline functions work; unavailable online functions distinguished"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Supported offline functions work; unavailable online functions distinguished",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "FIS-006",
+      "project": "fischer",
+      "group": "I2",
+      "title": "Activity recording and history",
+      "type": "Regression",
+      "objective": "Validate activity recording and history against the declared reference and step-level criteria.",
+      "pre": "Supported app build and approved route replay or safe field test.",
+      "fixture": "Synthetic 2 km track with start/end times",
+      "steps": [
+        "Start activity recording",
+        "Complete route and stop",
+        "Reopen history"
+      ],
+      "oracles": [
+        "Recording state active",
+        "Activity persisted once",
+        "Distance and timestamps match reference within specification"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Distance and timestamps match reference within specification",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "NAV-001",
+      "project": "navie",
+      "group": "N1",
+      "title": "Offline navigation",
+      "type": "Functional",
+      "objective": "Validate offline navigation against the declared reference and step-level criteria.",
+      "pre": "Downloaded map for synthetic route; network can be disabled safely.",
+      "fixture": "Connected road segments inside cached region",
+      "steps": [
+        "Load map and route",
+        "Disable internet access",
+        "Start supported guidance"
+      ],
+      "oracles": [
+        "Map and route available",
+        "App reflects offline availability",
+        "Offline guidance operates per contract"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Offline guidance operates per contract",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "NAV-002",
+      "project": "navie",
+      "group": "N1",
+      "title": "Route deviation and recalculation",
+      "type": "Functional",
+      "objective": "Validate route deviation and recalculation against the declared reference and step-level criteria.",
+      "pre": "Controlled GNSS replay or approved field route; map data available.",
+      "fixture": "Original route A-B-C; deviation via D",
+      "steps": [
+        "Start route guidance",
+        "Replay position on alternate road",
+        "Inspect new guidance"
+      ],
+      "oracles": [
+        "Original route active",
+        "Deviation detected under applicable rule",
+        "Updated route begins from valid position and reaches destination if feasible"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Updated route begins from valid position and reaches destination if feasible",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "NAV-003",
+      "project": "navie",
+      "group": "N1",
+      "title": "Invalid GPX import",
+      "type": "Negative",
+      "objective": "Validate invalid GPX import against the declared reference and step-level criteria.",
+      "pre": "App accepts GPX import; synthetic malformed file available.",
+      "fixture": "Missing required coordinate or invalid XML",
+      "steps": [
+        "Import valid control file",
+        "Import malformed fixture",
+        "Inspect saved routes"
+      ],
+      "oracles": [
+        "Control accepted",
+        "Error or rejection per documented behavior",
+        "No invalid or partially created route treated as valid"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No invalid or partially created route treated as valid",
+      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "priority": "High"
+    },
+    {
+      "id": "NAV-004",
+      "project": "navie",
+      "group": "N2",
+      "title": "Multi-drive connection matrix",
+      "type": "Integration",
+      "objective": "Validate multi-drive connection matrix against the declared reference and step-level criteria.",
+      "pre": "Approved King-Meter, Bafang, LMX, TQ or Yamaha variants per supported list.",
+      "fixture": "Two documented hardware/firmware combinations",
+      "steps": [
+        "Record compatibility entries",
+        "Pair each variant separately",
+        "Compare shared dashboard signals"
+      ],
+      "oracles": [
+        "Expected capabilities documented",
+        "Each supported pairing succeeds",
+        "Shared fields match reference; unavailable features not fabricated"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Shared fields match reference; unavailable features not fabricated",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "NAV-005",
+      "project": "navie",
+      "group": "N2",
+      "title": "Range response to battery state",
+      "type": "Functional",
+      "objective": "Validate range response to battery state against the declared reference and step-level criteria.",
+      "pre": "Synthetic deterministic range model or documented reference; other inputs fixed.",
+      "fixture": "SoC 80% then 40%, same route and consumption assumptions",
+      "steps": [
+        "Calculate baseline range",
+        "Change only SoC",
+        "Compare with reference rule"
+      ],
+      "oracles": [
+        "Baseline output recorded",
+        "New estimate returned",
+        "Estimate matches fixture model and does not increase under fixed consumption assumptions"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Estimate matches fixture model and does not increase under fixed consumption assumptions",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "NAV-006",
+      "project": "navie",
+      "group": "N2",
+      "title": "Firmware-dependent motor settings",
+      "type": "Compatibility",
+      "objective": "Validate firmware-dependent motor settings against the declared reference and step-level criteria.",
+      "pre": "Approved supported motor and app versions; no unauthorized motor calibration.",
+      "fixture": "Feature flags for versions A and B",
+      "steps": [
+        "Inspect available settings for A",
+        "Repeat for B",
+        "Compare UI and readback behavior"
+      ],
+      "oracles": [
+        "Matches A capability contract",
+        "Matches B capability contract",
+        "Only supported parameters accessible; documented differences preserved"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Only supported parameters accessible; documented differences preserved",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "NAV-007",
+      "project": "navie",
+      "group": "N2",
+      "title": "Missing vehicle telemetry",
+      "type": "Negative",
+      "objective": "Validate missing vehicle telemetry against the declared reference and step-level criteria.",
+      "pre": "Mock/replay adapter emits known missing-value state.",
+      "fixture": "SoC unavailable, speed valid",
+      "steps": [
+        "Establish valid baseline",
+        "Supply unavailable SoC while speed continues",
+        "Restore valid battery signal"
+      ],
+      "oracles": [
+        "Dashboard reflects known data",
+        "SoC marked unavailable according to rule",
+        "Current SoC appears; no fabricated stale estimate"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Current SoC appears; no fabricated stale estimate",
+      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "priority": "High"
+    },
+    {
+      "id": "NAV-008",
+      "project": "navie",
+      "group": "N1",
+      "title": "Recorded activity export consistency",
+      "type": "Regression",
+      "objective": "Validate recorded activity export consistency against the declared reference and step-level criteria.",
+      "pre": "Supported activity export function; synthetic track available.",
+      "fixture": "Three points, ordered timestamps, known distance",
+      "steps": [
+        "Record or import fixture activity",
+        "Export supported format",
+        "Compare exported points and metadata"
+      ],
+      "oracles": [
+        "Activity has expected identity",
+        "File parses using applicable format schema",
+        "Order and values preserved within documented precision"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Order and values preserved within documented precision",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "VMAX-001",
+      "project": "vmax",
+      "group": "V1",
+      "title": "Scooter connection recovery",
+      "type": "Recovery",
+      "objective": "Validate scooter connection recovery against the declared reference and step-level criteria.",
+      "pre": "Supported scooter safely stationary and paired phone.",
+      "fixture": "Controlled connection loss and recovery",
+      "steps": [
+        "Verify stable dashboard",
+        "Simulate link loss using approved method",
+        "Restore connection"
+      ],
+      "oracles": [
+        "Current readings available",
+        "Disconnected state shown per contract",
+        "New readings visible; session identity correct"
+      ],
+      "expected": "All step-level criteria must be met. Final check: New readings visible; session identity correct",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "VMAX-002",
+      "project": "vmax",
+      "group": "V1",
+      "title": "Scooter telemetry consistency",
+      "type": "Integration",
+      "objective": "Validate scooter telemetry consistency against the declared reference and step-level criteria.",
+      "pre": "Stationary scooter and approved reference source.",
+      "fixture": "SoC 70%, speed 0 km/h",
+      "steps": [
+        "Record reference data",
+        "Open app dashboard",
+        "Compare readings"
+      ],
+      "oracles": [
+        "Reference units and timestamp available",
+        "Supported signals rendered",
+        "Agreement within applicable tolerance; no unsupported signal assumed"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Agreement within applicable tolerance; no unsupported signal assumed",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "VMAX-003",
+      "project": "vmax",
+      "group": "V1",
+      "title": "Mobile platform compatibility",
+      "type": "Compatibility",
+      "objective": "Validate mobile platform compatibility against the declared reference and step-level criteria.",
+      "pre": "Supported Android/iOS builds; same scooter used in separate sessions.",
+      "fixture": "Same hardware/firmware configuration",
+      "steps": [
+        "Pair Android and record shared functions",
+        "Disconnect and repeat on iOS",
+        "Compare common data"
+      ],
+      "oracles": [
+        "Expected Android functions available",
+        "Expected iOS functions available",
+        "Shared values consistent; platform-specific limitations recorded"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Shared values consistent; platform-specific limitations recorded",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "VMAX-004",
+      "project": "vmax",
+      "group": "V2",
+      "title": "Scooter route constraints",
+      "type": "Functional",
+      "objective": "Validate scooter route constraints against the declared reference and step-level criteria.",
+      "pre": "Mock map with permitted and excluded segments; documented routing profile.",
+      "fixture": "Two routes, one excluded under fixture rules",
+      "steps": [
+        "Set scooter routing profile",
+        "Plan trip between fixture points",
+        "Inspect segment eligibility"
+      ],
+      "oracles": [
+        "Profile selected",
+        "A feasible route returned when available",
+        "Excluded segment absent under mock profile; no claim about real traffic law"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Excluded segment absent under mock profile; no claim about real traffic law",
+      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "priority": "Medium"
+    },
+    {
+      "id": "VMAX-005",
+      "project": "vmax",
+      "group": "V2",
+      "title": "Draw and record route",
+      "type": "Functional",
+      "objective": "Validate draw and record route against the declared reference and step-level criteria.",
+      "pre": "Supported draw/route recording feature and synthetic route geometry.",
+      "fixture": "Three waypoints and replayed movement",
+      "steps": [
+        "Draw or import example route",
+        "Start controlled route recording",
+        "Stop and reopen activity"
+      ],
+      "oracles": [
+        "Navigable route or documented validation message returned",
+        "Track recorded with ordered points",
+        "Persisted track matches replay within specified precision"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Persisted track matches replay within specified precision",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "EV-001",
+      "project": "ev",
+      "group": "E1",
+      "title": "Arrival state of charge",
+      "type": "Functional",
+      "objective": "Validate arrival state of charge against the declared reference and step-level criteria.",
+      "pre": "Mock energy model and feasible route fixture with configurable arrival reserve.",
+      "fixture": "Minimum arrival 20%; expected arrival 25%",
+      "steps": [
+        "Configure vehicle and reserve",
+        "Plan route",
+        "Inspect destination SoC"
+      ],
+      "oracles": [
+        "20% constraint accepted",
+        "Feasible plan returned",
+        "Estimated arrival is at least 20% under fixture model"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Estimated arrival is at least 20% under fixture model",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "EV-002",
+      "project": "ev",
+      "group": "E1",
+      "title": "Energy model input variation",
+      "type": "Functional",
+      "objective": "Validate energy model input variation against the declared reference and step-level criteria.",
+      "pre": "Deterministic mock energy model with documented input sensitivity.",
+      "fixture": "Fixed route; temperature 20 C then 0 C, predefined reference outputs",
+      "steps": [
+        "Calculate baseline",
+        "Change only temperature",
+        "Compare estimated consumption"
+      ],
+      "oracles": [
+        "Output equals baseline fixture",
+        "New input is reflected",
+        "Result equals reference for changed input; no assumption about proprietary model"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Result equals reference for changed input; no assumption about proprietary model",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "EV-003",
+      "project": "ev",
+      "group": "E2",
+      "title": "Charging stop feasibility",
+      "type": "Integration",
+      "objective": "Validate charging stop feasibility against the declared reference and step-level criteria.",
+      "pre": "Synthetic station catalogue and route energy model.",
+      "fixture": "Connector CCS; compatible station A, incompatible B",
+      "steps": [
+        "Set connector and charging preferences",
+        "Plan charging route",
+        "Validate selected stops"
+      ],
+      "oracles": [
+        "Selected constraints persisted",
+        "Candidate stops returned or explicit no-route result",
+        "Every selected station satisfies fixture compatibility and reachability constraints"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Every selected station satisfies fixture compatibility and reachability constraints",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "EV-004",
+      "project": "ev",
+      "group": "E1",
+      "title": "Unreachable destination handling",
+      "type": "Boundary",
+      "objective": "Validate unreachable destination handling against the declared reference and step-level criteria.",
+      "pre": "Mock route graph; insufficient energy and no reachable charging station.",
+      "fixture": "Initial 5% SoC; minimum reserve 10%",
+      "steps": [
+        "Configure low charge fixture",
+        "Request route",
+        "Inspect output"
+      ],
+      "oracles": [
+        "Input accepted or validated per contract",
+        "Planner detects infeasible trip",
+        "No feasible route falsely advertised; actionable error shown"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No feasible route falsely advertised; actionable error shown",
+      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "priority": "High"
+    },
+    {
+      "id": "EV-005",
+      "project": "ev",
+      "group": "E1",
+      "title": "Vehicle profile selection",
+      "type": "Functional",
+      "objective": "Validate vehicle profile selection against the declared reference and step-level criteria.",
+      "pre": "Two synthetic vehicle models with distinct usable capacities.",
+      "fixture": "Model A 40 kWh, B 70 kWh",
+      "steps": [
+        "Select A and inspect inputs",
+        "Switch to B",
+        "Recalculate same trip"
+      ],
+      "oracles": [
+        "A capacity and profile used",
+        "B profile replaces A",
+        "Output matches selected reference profile, not stale A"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Output matches selected reference profile, not stale A",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "EV-006",
+      "project": "ev",
+      "group": "E2",
+      "title": "Charging network preference",
+      "type": "Functional",
+      "objective": "Validate charging network preference against the declared reference and step-level criteria.",
+      "pre": "Mock graph with feasible stations in preferred and alternative networks.",
+      "fixture": "Preferred network P, alternative Q",
+      "steps": [
+        "Set preference P",
+        "Plan route with feasible P option",
+        "Repeat when P unavailable"
+      ],
+      "oracles": [
+        "Preference stored",
+        "P considered according to fixture priority",
+        "Fallback or no-route behavior matches documented preference rule"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Fallback or no-route behavior matches documented preference rule",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "EV-007",
+      "project": "ev",
+      "group": "E2",
+      "title": "Charging station availability freshness",
+      "type": "Negative",
+      "objective": "Validate charging station availability freshness against the declared reference and step-level criteria.",
+      "pre": "Mock availability feed with timestamps and configured stale threshold.",
+      "fixture": "Station A fresh, B stale",
+      "steps": [
+        "Load fresh station response",
+        "Load stale response",
+        "Inspect recommendation"
+      ],
+      "oracles": [
+        "Fresh status displayed",
+        "B status marked stale/unknown per fixture rule",
+        "Stale status not represented as confirmed live availability"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Stale status not represented as confirmed live availability",
+      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "priority": "High"
+    },
+    {
+      "id": "EV-008",
+      "project": "ev",
+      "group": "E2",
+      "title": "Favorite charging station persistence",
+      "type": "Functional",
+      "objective": "Validate favorite charging station persistence against the declared reference and step-level criteria.",
+      "pre": "Test account or local mock state with one known station.",
+      "fixture": "Station ID C-101",
+      "steps": [
+        "Mark station as favorite",
+        "Refresh or restart supported client",
+        "Remove favorite"
+      ],
+      "oracles": [
+        "Favorite association saved",
+        "Saved favorite appears once",
+        "Association removed; station record remains intact"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Association removed; station record remains intact",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "EV-009",
+      "project": "ev",
+      "group": "E3",
+      "title": "Route deviation energy replanning",
+      "type": "Functional",
+      "objective": "Validate route deviation energy replanning against the declared reference and step-level criteria.",
+      "pre": "Synthetic route, GNSS replay and fixed energy model.",
+      "fixture": "Original leg A-B; deviation to C",
+      "steps": [
+        "Start initial trip",
+        "Replay deviation with updated SoC",
+        "Inspect revised plan"
+      ],
+      "oracles": [
+        "Initial plan and SoC recorded",
+        "New current position and energy input used",
+        "Route is feasible under updated constraints or explicit infeasibility shown"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Route is feasible under updated constraints or explicit infeasibility shown",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "EV-010",
+      "project": "ev",
+      "group": "E3",
+      "title": "Load and environment sensitivity",
+      "type": "Functional",
+      "objective": "Validate load and environment sensitivity against the declared reference and step-level criteria.",
+      "pre": "Reference fixture defines expected outputs for one-factor changes.",
+      "fixture": "Passenger load, tire pressure, wind or driving style tested individually",
+      "steps": [
+        "Compute baseline",
+        "Vary one documented input at a time",
+        "Compare each output"
+      ],
+      "oracles": [
+        "Baseline equals reference fixture",
+        "Other parameters remain constant",
+        "Results match independently specified fixture values"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Results match independently specified fixture values",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "Medium"
+    },
+    {
+      "id": "EV-011",
+      "project": "ev",
+      "group": "E3",
+      "title": "Android Auto navigation consistency",
+      "type": "Integration",
+      "objective": "Validate android Auto navigation consistency against the declared reference and step-level criteria.",
+      "pre": "Approved Android Auto test environment; supported navigation session.",
+      "fixture": "Synthetic route with next turn and ETA",
+      "steps": [
+        "Start navigation on phone",
+        "Connect Android Auto in approved stationary setup",
+        "Compare shared route information"
+      ],
+      "oracles": [
+        "Active route established",
+        "Supported guidance appears",
+        "Destination and next maneuver consistent; documented display restrictions respected"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Destination and next maneuver consistent; documented display restrictions respected",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "EV-012",
+      "project": "ev",
+      "group": "E3",
+      "title": "Apple CarPlay navigation consistency",
+      "type": "Integration",
+      "objective": "Validate apple CarPlay navigation consistency against the declared reference and step-level criteria.",
+      "pre": "Approved CarPlay environment and compatible iOS app.",
+      "fixture": "Synthetic route and turn instruction",
+      "steps": [
+        "Start route on phone",
+        "Connect CarPlay in approved stationary setup",
+        "Compare next turn and destination"
+      ],
+      "oracles": [
+        "Correct trip selected",
+        "Supported navigation state displayed",
+        "Shared data consistent under platform requirements"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Shared data consistent under platform requirements",
+      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "priority": "High"
+    },
+    {
+      "id": "EV-013",
+      "project": "ev",
+      "group": "E4",
+      "title": "Access token error handling",
+      "type": "API",
+      "objective": "Validate access token error handling against the declared reference and step-level criteria.",
+      "pre": "Mock token and protected endpoint contracts; no real credentials.",
+      "fixture": "Valid, expired and absent synthetic tokens",
+      "steps": [
+        "Request with valid token",
+        "Repeat with expired and absent tokens",
+        "Inspect client state"
+      ],
+      "oracles": [
+        "Mock success response accepted",
+        "Documented authentication errors returned",
+        "No protected data shown from failed response; recovery follows contract"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No protected data shown from failed response; recovery follows contract",
+      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "priority": "High"
+    },
+    {
+      "id": "EV-014",
+      "project": "ev",
+      "group": "E4",
+      "title": "E-Mobility route response schema",
+      "type": "API",
+      "objective": "Validate e-Mobility route response schema against the declared reference and step-level criteria.",
+      "pre": "Mock API response and declared schema.",
+      "fixture": "Route geometry, energy estimates and charging-stop array",
+      "steps": [
+        "Send fixture route request",
+        "Validate fields and nested values",
+        "Submit malformed response fixture"
+      ],
+      "oracles": [
+        "Response matches success contract",
+        "Required fields have declared types and units",
+        "Client handles invalid payload without presenting a valid plan"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Client handles invalid payload without presenting a valid plan",
+      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "priority": "High"
+    },
+    {
+      "id": "EV-015",
+      "project": "ev",
+      "group": "E4",
+      "title": "Weather data error and fallback",
+      "type": "API",
+      "objective": "Validate weather data error and fallback against the declared reference and step-level criteria.",
+      "pre": "Mock weather provider and documented fallback policy.",
+      "fixture": "Valid forecast, timeout and missing temperature",
+      "steps": [
+        "Load valid forecast",
+        "Inject timeout and missing field",
+        "Inspect route estimate"
+      ],
+      "oracles": [
+        "Supported weather inputs populated",
+        "Error or unavailable status handled",
+        "Fallback/abort behavior follows declared rule; missing data not presented as measured"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Fallback/abort behavior follows declared rule; missing data not presented as measured",
+      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "priority": "High"
+    },
+    {
+      "id": "LAB-001",
+      "project": "lab",
+      "group": "L1",
+      "title": "Simulated CAN signal decoding",
+      "type": "Planned lab",
+      "objective": "Validate simulated CAN signal decoding against the declared reference and step-level criteria.",
+      "pre": "Independent fictional DBC definition and local virtual bus harness planned.",
+      "fixture": "CAN ID 0x180; unsigned little-endian RPM, scale 1, 85 RPM",
+      "steps": [
+        "Encode fixture using independent definition",
+        "Decode received virtual message",
+        "Compare to reference"
+      ],
+      "oracles": [
+        "Payload matches expected 55 00 for signal bytes",
+        "Decoded value is 85 RPM",
+        "Exact match; no proprietary CAN mapping claimed"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Exact match; no proprietary CAN mapping claimed",
+      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "priority": "High"
+    },
+    {
+      "id": "LAB-002",
+      "project": "lab",
+      "group": "L1",
+      "title": "CAN signal range validation",
+      "type": "Planned lab",
+      "objective": "Validate cAN signal range validation against the declared reference and step-level criteria.",
+      "pre": "Fictional 8-bit unsigned SoC signal with 0–100 application range.",
+      "fixture": "0, 100, 101 percent",
+      "steps": [
+        "Encode boundaries 0 and 100",
+        "Attempt 101 at application layer",
+        "Inspect receiver state"
+      ],
+      "oracles": [
+        "Valid boundaries accepted",
+        "Rejected by declared signal rule",
+        "No invalid value published as valid SoC"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No invalid value published as valid SoC",
+      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "priority": "High"
+    },
+    {
+      "id": "LAB-003",
+      "project": "lab",
+      "group": "L1",
+      "title": "Virtual message ID filtering",
+      "type": "Planned lab",
+      "objective": "Validate virtual message ID filtering against the declared reference and step-level criteria.",
+      "pre": "Local virtual CAN bus with synthetic identifiers and receive filter.",
+      "fixture": "Target 0x180; other 0x181",
+      "steps": [
+        "Configure exact ID filter",
+        "Send both frames in harness",
+        "Inspect received sequence"
+      ],
+      "oracles": [
+        "Only target ID eligible",
+        "Target frame delivered",
+        "Unrelated frame excluded from target consumer"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Unrelated frame excluded from target consumer",
+      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "priority": "High"
+    },
+    {
+      "id": "LAB-004",
+      "project": "lab",
+      "group": "L1",
+      "title": "CAN message timeout and recovery",
+      "type": "Planned lab",
+      "objective": "Validate cAN message timeout and recovery against the declared reference and step-level criteria.",
+      "pre": "Virtual producer and consumer with deterministic test clock.",
+      "fixture": "Expected interval 100 ms; fixture timeout 300 ms",
+      "steps": [
+        "Send periodic messages",
+        "Advance clock beyond timeout without messages",
+        "Resume valid message"
+      ],
+      "oracles": [
+        "Receiver remains fresh",
+        "Receiver reports stale/unavailable per mock rule",
+        "Fresh state restored; timeout event recorded"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Fresh state restored; timeout event recorded",
+      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "priority": "High"
+    },
+    {
+      "id": "LAB-005",
+      "project": "lab",
+      "group": "L1",
+      "title": "Injected signal decoding discrepancy",
+      "type": "Planned lab",
+      "objective": "Validate injected signal decoding discrepancy against the declared reference and step-level criteria.",
+      "pre": "Independent mock encoder and receiver oracle.",
+      "fixture": "Expected 85 RPM; decoded 90 RPM",
+      "steps": [
+        "Run clean reference case",
+        "Inject fixed mismatch in receiver",
+        "Evaluate assertion"
+      ],
+      "oracles": [
+        "85 equals 85",
+        "Observed 90 differs from reference",
+        "Test reports failure and records expected/actual values"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Test reports failure and records expected/actual values",
+      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "priority": "High"
+    },
+    {
+      "id": "LAB-006",
+      "project": "lab",
+      "group": "L2",
+      "title": "ISO-TP single-frame payload",
+      "type": "Planned lab",
+      "objective": "Validate iSO-TP single-frame payload against the declared reference and step-level criteria.",
+      "pre": "Independent virtual classical CAN normal addressing harness planned.",
+      "fixture": "UDS payload 22 F1 90; ISO-TP length 3",
+      "steps": [
+        "Transmit three-byte payload",
+        "Receive and reassemble",
+        "Compare transport output"
+      ],
+      "oracles": [
+        "Single frame length nibble 3; bytes 03 22 F1 90 before optional padding",
+        "Payload equals original three bytes",
+        "No extra padding delivered as payload"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No extra padding delivered as payload",
+      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "priority": "High"
+    },
+    {
+      "id": "LAB-007",
+      "project": "lab",
+      "group": "L2",
+      "title": "ISO-TP multi-frame reassembly",
+      "type": "Planned lab",
+      "objective": "Validate iSO-TP multi-frame reassembly against the declared reference and step-level criteria.",
+      "pre": "Independent virtual classical CAN normal addressing harness planned.",
+      "fixture": "20-byte synthetic payload; flow control CTS",
+      "steps": [
+        "Send payload",
+        "Exchange flow control and consecutive frames",
+        "Reassemble payload"
+      ],
+      "oracles": [
+        "First Frame declares length 20",
+        "Sequence follows configured block size and separation time",
+        "All 20 bytes in order, without padding"
+      ],
+      "expected": "All step-level criteria must be met. Final check: All 20 bytes in order, without padding",
+      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "priority": "High"
+    },
+    {
+      "id": "LAB-008",
+      "project": "lab",
+      "group": "L2",
+      "title": "ISO-TP sequence mismatch",
+      "type": "Planned lab",
+      "objective": "Validate iSO-TP sequence mismatch against the declared reference and step-level criteria.",
+      "pre": "Virtual transport fixture with deliberate incorrect consecutive-frame sequence.",
+      "fixture": "Expected CF sequence 1; injected sequence 2",
+      "steps": [
+        "Start segmented transfer",
+        "Inject wrong sequence counter",
+        "Inspect delivered payload"
+      ],
+      "oracles": [
+        "First Frame accepted",
+        "Receiver rejects or aborts per chosen stack contract",
+        "No corrupt complete message delivered; error recorded"
+      ],
+      "expected": "All step-level criteria must be met. Final check: No corrupt complete message delivered; error recorded",
+      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "priority": "High"
+    },
+    {
+      "id": "LAB-009",
+      "project": "lab",
+      "group": "L2",
+      "title": "UDS ReadDataByIdentifier",
+      "type": "Planned lab",
+      "objective": "Validate uDS ReadDataByIdentifier against the declared reference and step-level criteria.",
+      "pre": "Independent simulated UDS server and client planned; no real ECU.",
+      "fixture": "Request 22 F1 90; synthetic 17-character VIN fixture",
+      "steps": [
+        "Send request to local mock server",
+        "Receive response",
+        "Compare decoded value"
+      ],
+      "oracles": [
+        "Server recognizes configured DID",
+        "Positive service 62 and DID F1 90 precede fixture data",
+        "Exactly matches synthetic VIN; no real vehicle accessed"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Exactly matches synthetic VIN; no real vehicle accessed",
+      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "priority": "High"
+    },
+    {
+      "id": "LAB-010",
+      "project": "lab",
+      "group": "L2",
+      "title": "UDS unsupported identifier response",
+      "type": "Planned lab",
+      "objective": "Validate uDS unsupported identifier response against the declared reference and step-level criteria.",
+      "pre": "Independent mock UDS server with declared DID support and session.",
+      "fixture": "Request 22 F1 99; mock unsupported DID rule",
+      "steps": [
+        "Send supported control request",
+        "Request unsupported fixture DID",
+        "Validate client handling"
+      ],
+      "oracles": [
+        "Positive response received",
+        "Mock returns 7F 22 31 according to configured rule",
+        "Negative response decoded as request out of range; no data falsely returned"
+      ],
+      "expected": "All step-level criteria must be met. Final check: Negative response decoded as request out of range; no data falsely returned",
+      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "priority": "High"
+    }
+  ]
+}

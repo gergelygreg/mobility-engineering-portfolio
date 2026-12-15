@@ -1,0 +1,213 @@
+Astro preview URL: http://localhost:4321/
+PASS: home renders
+PASS: sidebar navigation
+PASS: zf/overview renders
+PASS: zf/architecture renders
+PASS: zf/use renders
+PASS: zf/tests renders
+PASS: zf/evidence renders
+PASS: sigma/overview renders
+PASS: sigma/architecture renders
+PASS: sigma/use renders
+PASS: sigma/tests renders
+PASS: sigma/evidence renders
+PASS: zfbike/overview renders
+PASS: zfbike/architecture renders
+PASS: zfbike/use renders
+PASS: zfbike/tests renders
+PASS: zfbike/evidence renders
+PASS: fantic/overview renders
+PASS: fantic/architecture renders
+PASS: fantic/use renders
+PASS: fantic/tests renders
+PASS: fantic/evidence renders
+PASS: fischer/overview renders
+PASS: fischer/architecture renders
+PASS: fischer/use renders
+PASS: fischer/tests renders
+PASS: fischer/evidence renders
+PASS: navie/overview renders
+PASS: navie/architecture renders
+PASS: navie/use renders
+PASS: navie/tests renders
+PASS: navie/evidence renders
+PASS: vmax/overview renders
+PASS: vmax/architecture renders
+PASS: vmax/use renders
+PASS: vmax/tests renders
+PASS: vmax/evidence renders
+PASS: ev/overview renders
+PASS: ev/architecture renders
+PASS: ev/use renders
+PASS: ev/tests renders
+PASS: ev/evidence renders
+PASS: ZF-001 title and evidence
+PASS: ZF-002 title and evidence
+PASS: ZF-003 title and evidence
+PASS: ZF-004 title and evidence
+PASS: ZF-005 title and evidence
+PASS: ZF-006 title and evidence
+PASS: ZF-007 title and evidence
+PASS: ZF-008 title and evidence
+PASS: ZF-009 title and evidence
+PASS: ZF-010 title and evidence
+PASS: ZF-011 title and evidence
+PASS: ZF-012 title and evidence
+PASS: ZF-013 title and evidence
+PASS: ZF-014 title and evidence
+PASS: ZF-015 title and evidence
+PASS: ZF-016 title and evidence
+PASS: ZF-017 title and evidence
+PASS: ZF-018 title and evidence
+PASS: ZF-019 title and evidence
+PASS: ZF-020 title and evidence
+PASS: BENCH-001 title and evidence
+PASS: BENCH-002 title and evidence
+PASS: BENCH-003 title and evidence
+PASS: BENCH-004 title and evidence
+PASS: BENCH-005 title and evidence
+PASS: BENCH-006 title and evidence
+PASS: BENCH-007 title and evidence
+PASS: BENCH-008 title and evidence
+PASS: BENCH-009 title and evidence
+PASS: BENCH-010 title and evidence
+PASS: BENCH-011 title and evidence
+PASS: BENCH-012 title and evidence
+PASS: BENCH-013 title and evidence
+PASS: BENCH-014 title and evidence
+PASS: BENCH-015 title and evidence
+PASS: BENCH-016 title and evidence
+PASS: BENCH-017 title and evidence
+PASS: BENCH-018 title and evidence
+PASS: SIG-001 title and evidence
+PASS: SIG-002 title and evidence
+PASS: SIG-003 title and evidence
+PASS: SIG-004 title and evidence
+PASS: SIG-005 title and evidence
+PASS: SIG-006 title and evidence
+PASS: SIG-007 title and evidence
+PASS: SIG-008 title and evidence
+PASS: SIG-009 title and evidence
+PASS: SIG-010 title and evidence
+PASS: SIG-011 title and evidence
+PASS: SIG-012 title and evidence
+PASS: SIG-013 title and evidence
+PASS: SIG-014 title and evidence
+PASS: SIG-015 title and evidence
+PASS: SIG-016 title and evidence
+PASS: SIG-017 title and evidence
+PASS: SIG-018 title and evidence
+PASS: SIG-019 title and evidence
+PASS: SIG-020 title and evidence
+PASS: SIG-021 title and evidence
+PASS: SIG-022 title and evidence
+PASS: SIG-023 title and evidence
+PASS: SIG-024 title and evidence
+PASS: APP-001 title and evidence
+PASS: APP-002 title and evidence
+PASS: APP-003 title and evidence
+PASS: APP-004 title and evidence
+PASS: APP-005 title and evidence
+PASS: APP-006 title and evidence
+PASS: FAN-001 title and evidence
+PASS: FAN-002 title and evidence
+PASS: FAN-003 title and evidence
+PASS: FAN-004 title and evidence
+PASS: FAN-005 title and evidence
+PASS: FAN-006 title and evidence
+PASS: FAN-007 title and evidence
+PASS: FAN-008 title and evidence
+PASS: FIS-001 title and evidence
+PASS: FIS-002 title and evidence
+PASS: FIS-003 title and evidence
+PASS: FIS-004 title and evidence
+PASS: FIS-005 title and evidence
+PASS: FIS-006 title and evidence
+PASS: NAV-001 title and evidence
+PASS: NAV-002 title and evidence
+PASS: NAV-003 title and evidence
+PASS: NAV-004 title and evidence
+PASS: NAV-005 title and evidence
+PASS: NAV-006 title and evidence
+PASS: NAV-007 title and evidence
+PASS: NAV-008 title and evidence
+PASS: VMAX-001 title and evidence
+PASS: VMAX-002 title and evidence
+PASS: VMAX-003 title and evidence
+PASS: VMAX-004 title and evidence
+PASS: VMAX-005 title and evidence
+PASS: EV-001 title and evidence
+PASS: EV-002 title and evidence
+PASS: EV-003 title and evidence
+PASS: EV-004 title and evidence
+PASS: EV-005 title and evidence
+PASS: EV-006 title and evidence
+PASS: EV-007 title and evidence
+PASS: EV-008 title and evidence
+PASS: EV-009 title and evidence
+PASS: EV-010 title and evidence
+PASS: EV-011 title and evidence
+PASS: EV-012 title and evidence
+PASS: EV-013 title and evidence
+PASS: EV-014 title and evidence
+PASS: EV-015 title and evidence
+PASS: LAB-001 title and evidence
+PASS: LAB-002 title and evidence
+PASS: LAB-003 title and evidence
+PASS: LAB-004 title and evidence
+PASS: LAB-005 title and evidence
+PASS: LAB-006 title and evidence
+PASS: LAB-007 title and evidence
+PASS: LAB-008 title and evidence
+PASS: LAB-009 title and evidence
+PASS: LAB-010 title and evidence
+PASS: PI-001 title
+PASS: PI-002 title
+PASS: PI-003 title
+PASS: PI-004 title
+PASS: PI-005 title
+PASS: PI-006 title
+PASS: PI-007 title
+PASS: PI-008 title
+PASS: PI-009 title
+PASS: PI-010 title
+PASS: PI-011 title
+PASS: PI-012 title
+PASS: PI-013 title
+PASS: PI-014 title
+PASS: PI-015 title
+PASS: PI-016 title
+PASS: PI-017 title
+PASS: PI-018 title
+PASS: PI-019 title
+PASS: PI-020 title
+PASS: PI-021 title
+PASS: PI-022 title
+PASS: PI-023 title
+PASS: PI-024 title
+PASS: PI-025 title
+PASS: PI-026 title
+PASS: PI-027 title
+PASS: PI-028 title
+PASS: PI-029 title
+PASS: PI-030 title
+PASS: catalogue search returns SIGMA cadence
+PASS: empty result
+PASS: 27 visual references
+PASS: visual filter
+PASS: diagram zoom and close
+PASS: 13 recorded lab outcomes
+PASS: communication loss
+PASS: fault injection
+PASS: recorded JSON download matches source
+PASS: parking demo visible
+PASS: zero weights handled
+PASS: mobile navigation
+PASS: mobile no overflow home
+PASS: mobile no overflow projects/zf/architecture
+PASS: mobile no overflow library/ZF-001
+PASS: mobile no overflow research/tests/PI-016
+PASS: mobile no overflow visual
+PASS: mobile no overflow lab
+PASS: no uncaught JavaScript errors
+211 successful checks

@@ -1,0 +1,690 @@
+{
+  "groups": {
+    "P1": [
+      "Data Acquisition & ETL",
+      "Source snapshots are normalized, traceable and safely replayable."
+    ],
+    "P2": [
+      "Data Quality Validation",
+      "Invalid, missing and stale data are not presented as verified availability."
+    ],
+    "P3": [
+      "GIS & Spatial Analysis",
+      "Spatial queries use explicit coordinate systems, consistent units and valid geometries."
+    ],
+    "P4": [
+      "Parking Recommendation",
+      "Ranking follows declared preferences and distinguishes data confidence from utility."
+    ],
+    "P5": [
+      "FastAPI & REST API",
+      "A proposed API contract handles valid, invalid and unavailable data consistently."
+    ],
+    "P6": [
+      "Machine Learning & Model Evaluation",
+      "Future experiments use chronological splits, reproducible baselines and appropriate metrics."
+    ]
+  },
+  "tests": [
+    {
+      "id": "PI-001",
+      "group": "P1",
+      "title": "Fetch and normalize source snapshot",
+      "type": "Integration",
+      "objective": "Verify fetch and normalize source snapshot against the proposed research acceptance criteria.",
+      "pre": "Mock source adapter and frozen clock available",
+      "fixture": "Facility A; capacity 100; free 12; timestamp 2026-01-01T10:00:00Z",
+      "steps": [
+        "Fetch the mock response",
+        "Normalize fields to canonical record",
+        "Persist and retrieve the snapshot"
+      ],
+      "oracles": [
+        "Response parsed without loss",
+        "Facility ID, integer counts and UTC timestamp match fixture",
+        "Stored values match canonical record"
+      ],
+      "expected": "Stored values match canonical record",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-002",
+      "group": "P1",
+      "title": "Idempotent ingestion",
+      "type": "Regression",
+      "objective": "Verify idempotent ingestion against the proposed research acceptance criteria.",
+      "pre": "Storage has unique facility and source timestamp key",
+      "fixture": "Two identical snapshots A at 10:00Z",
+      "steps": [
+        "Ingest snapshot once",
+        "Replay identical snapshot",
+        "Count records for facility and timestamp"
+      ],
+      "oracles": [
+        "One snapshot created",
+        "No duplicate created",
+        "Exactly one record exists"
+      ],
+      "expected": "Exactly one record exists",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-003",
+      "group": "P1",
+      "title": "Source outage and retry",
+      "type": "Negative",
+      "objective": "Verify source outage and retry against the proposed research acceptance criteria.",
+      "pre": "Mock adapter with controlled response sequence",
+      "fixture": "Timeout then success; retry budget 2",
+      "steps": [
+        "Invoke first fetch",
+        "Advance test clock to retry",
+        "Read resulting snapshot and attempt log"
+      ],
+      "oracles": [
+        "Timeout recorded; no invented data",
+        "Second attempt succeeds within budget",
+        "One valid snapshot; two attempts recorded"
+      ],
+      "expected": "One valid snapshot; two attempts recorded",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-004",
+      "group": "P1",
+      "title": "Out-of-order source updates",
+      "type": "Integration",
+      "objective": "Verify out-of-order source updates against the proposed research acceptance criteria.",
+      "pre": "Latest-state view uses source timestamp",
+      "fixture": "A at 10:05Z then A at 10:00Z",
+      "steps": [
+        "Ingest newer update",
+        "Ingest older update",
+        "Read latest-state and history"
+      ],
+      "oracles": [
+        "Latest state is 10:05Z",
+        "Older snapshot may enter history without overwriting latest",
+        "Latest remains 10:05Z; both historical records retained"
+      ],
+      "expected": "Latest remains 10:05Z; both historical records retained",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-005",
+      "group": "P1",
+      "title": "Malformed source response",
+      "type": "Negative",
+      "objective": "Verify malformed source response against the proposed research acceptance criteria.",
+      "pre": "Parser and quarantine log configured",
+      "fixture": "Invalid JSON body",
+      "steps": [
+        "Request source",
+        "Attempt parse",
+        "Inspect storage and error log"
+      ],
+      "oracles": [
+        "Transport result captured",
+        "Parse failure classified",
+        "No bogus snapshot stored; error trace exists"
+      ],
+      "expected": "No bogus snapshot stored; error trace exists",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-006",
+      "group": "P2",
+      "title": "Capacity consistency",
+      "type": "Negative",
+      "objective": "Verify capacity consistency against the proposed research acceptance criteria.",
+      "pre": "Validation schema requires 0 ≤ free ≤ capacity",
+      "fixture": "capacity 100; free 101",
+      "steps": [
+        "Submit record",
+        "Apply data validation",
+        "Inspect valid-data view"
+      ],
+      "oracles": [
+        "Record parsed",
+        "Constraint violation identified",
+        "Record excluded from recommendations and reason recorded"
+      ],
+      "expected": "Record excluded from recommendations and reason recorded",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-007",
+      "group": "P2",
+      "title": "Zero and full occupancy boundary",
+      "type": "Boundary",
+      "objective": "Verify zero and full occupancy boundary against the proposed research acceptance criteria.",
+      "pre": "Capacity positive and free count integer",
+      "fixture": "capacity 100; free 0 then 100",
+      "steps": [
+        "Validate first snapshot",
+        "Validate second snapshot",
+        "Calculate occupancy fraction"
+      ],
+      "oracles": [
+        "Zero free accepted",
+        "All-free accepted",
+        "Occupancy fractions 1.0 and 0.0 respectively"
+      ],
+      "expected": "Occupancy fractions 1.0 and 0.0 respectively",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-008",
+      "group": "P2",
+      "title": "Missing free-space value",
+      "type": "Negative",
+      "objective": "Verify missing free-space value against the proposed research acceptance criteria.",
+      "pre": "Availability is nullable in raw intake",
+      "fixture": "capacity 100; free null",
+      "steps": [
+        "Ingest record",
+        "Check normalized availability",
+        "Run ranking eligibility"
+      ],
+      "oracles": [
+        "Unknown availability retained as unknown",
+        "Null not replaced by zero",
+        "Facility excluded or marked unavailable for availability-based ranking per proposed rule"
+      ],
+      "expected": "Facility excluded or marked unavailable for availability-based ranking per proposed rule",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-009",
+      "group": "P2",
+      "title": "Freshness threshold",
+      "type": "Boundary",
+      "objective": "Verify freshness threshold against the proposed research acceptance criteria.",
+      "pre": "Frozen clock and proposed maximum age 300 s",
+      "fixture": "Records aged 299, 300, 301 s",
+      "steps": [
+        "Compute ages",
+        "Apply freshness rule age ≤ 300 s",
+        "Inspect status of each record"
+      ],
+      "oracles": [
+        "Ages match fixtures",
+        "First two fresh; third stale",
+        "Stale record not treated as current"
+      ],
+      "expected": "Stale record not treated as current",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-010",
+      "group": "P2",
+      "title": "Invalid coordinates and timestamp",
+      "type": "Negative",
+      "objective": "Verify invalid coordinates and timestamp against the proposed research acceptance criteria.",
+      "pre": "WGS84 input and UTC normalization contract",
+      "fixture": "latitude 95; timestamp invalid",
+      "steps": [
+        "Validate coordinates",
+        "Validate timestamp",
+        "Inspect rejection details"
+      ],
+      "oracles": [
+        "Latitude rejected",
+        "Timestamp rejected",
+        "No eligible recommendation record; both reasons logged"
+      ],
+      "expected": "No eligible recommendation record; both reasons logged",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-011",
+      "group": "P3",
+      "title": "Coordinate reference transformation",
+      "type": "Functional",
+      "objective": "Verify coordinate reference transformation against the proposed research acceptance criteria.",
+      "pre": "GIS libraries and independent reference fixture",
+      "fixture": "WGS84 point (19.04,47.50); EPSG:23700 target",
+      "steps": [
+        "Construct lon/lat point with CRS",
+        "Transform and inverse-transform",
+        "Compare original and round-trip"
+      ],
+      "oracles": [
+        "Input order and CRS explicit",
+        "Projected values finite in meters",
+        "Round-trip error ≤ 1e-6 degrees (demo tolerance)"
+      ],
+      "expected": "Round-trip error ≤ 1e-6 degrees (demo tolerance)",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-012",
+      "group": "P3",
+      "title": "Metric distance calculation",
+      "type": "Functional",
+      "objective": "Verify metric distance calculation against the proposed research acceptance criteria.",
+      "pre": "Projected metric geometry fixture",
+      "fixture": "A (0,0); B (300,400)",
+      "steps": [
+        "Construct points in same metric CRS",
+        "Calculate Euclidean distance",
+        "Compare against analytical oracle"
+      ],
+      "oracles": [
+        "Coordinates accepted",
+        "Distance equals 500 m",
+        "Absolute error ≤ 0.001 m"
+      ],
+      "expected": "Absolute error ≤ 0.001 m",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-013",
+      "group": "P3",
+      "title": "Radius boundary selection",
+      "type": "Boundary",
+      "objective": "Verify radius boundary selection against the proposed research acceptance criteria.",
+      "pre": "Metric fixtures and inclusive 500 m radius",
+      "fixture": "Distances 499.9, 500, 500.1 m",
+      "steps": [
+        "Create candidate geometries",
+        "Apply distance filter",
+        "Inspect returned IDs"
+      ],
+      "oracles": [
+        "All candidates evaluated in meters",
+        "499.9 and 500 included",
+        "500.1 excluded"
+      ],
+      "expected": "500.1 excluded",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-014",
+      "group": "P3",
+      "title": "Spatial query consistency",
+      "type": "Integration",
+      "objective": "Verify spatial query consistency against the proposed research acceptance criteria.",
+      "pre": "SQLite reference dataset and future PostGIS adapter available",
+      "fixture": "Ten synthetic facilities; two within radius",
+      "steps": [
+        "Compute reference distance filter",
+        "Query spatial adapter",
+        "Compare sets and order after stable sort"
+      ],
+      "oracles": [
+        "Reference returns two known IDs",
+        "Adapter returns candidate set",
+        "IDs match; ordering deterministic after sort"
+      ],
+      "expected": "IDs match; ordering deterministic after sort",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-015",
+      "group": "P3",
+      "title": "Missing geometry handling",
+      "type": "Negative",
+      "objective": "Verify missing geometry handling against the proposed research acceptance criteria.",
+      "pre": "A facility lacks valid coordinates",
+      "fixture": "Facility A geometry null",
+      "steps": [
+        "Read candidate list",
+        "Validate geometry before distance",
+        "Inspect excluded record and remaining results"
+      ],
+      "oracles": [
+        "Null detected",
+        "No distance computed for null geometry",
+        "Invalid candidate excluded; valid candidates remain available"
+      ],
+      "expected": "Invalid candidate excluded; valid candidates remain available",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-016",
+      "group": "P4",
+      "title": "Weighted ranking baseline",
+      "type": "Functional",
+      "objective": "Verify weighted ranking baseline against the proposed research acceptance criteria.",
+      "pre": "Synthetic demo scores; distance 35, availability 45, price 20",
+      "fixture": "A 250m/12 free/600 HUF; B 450m/75 free/500 HUF; C 800m/55 free/300 HUF; D 350m/30 free/450 HUF; each capacity 100",
+      "steps": [
+        "Normalize metrics by demo bounds",
+        "Calculate weighted scores",
+        "Sort descending"
+      ],
+      "oracles": [
+        "Values in [0,1]",
+        "A 39.65; B 63.0; C 45.75; D 47.25 (percent scale)",
+        "Order B, D, C, A"
+      ],
+      "expected": "Order B, D, C, A",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-017",
+      "group": "P4",
+      "title": "Weight sensitivity",
+      "type": "Functional",
+      "objective": "Verify weight sensitivity against the proposed research acceptance criteria.",
+      "pre": "Same synthetic fixture as PI-016",
+      "fixture": "Distance-only weights 100/0/0",
+      "steps": [
+        "Set availability and price weights to zero",
+        "Recalculate",
+        "Compare order with ascending distance"
+      ],
+      "oracles": [
+        "Only distance contributes",
+        "A 75; D 65; B 55; C 20",
+        "Order A, D, B, C"
+      ],
+      "expected": "Order A, D, B, C",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-018",
+      "group": "P4",
+      "title": "All-zero weights",
+      "type": "Negative",
+      "objective": "Verify all-zero weights against the proposed research acceptance criteria.",
+      "pre": "Prototype accepts zero slider values",
+      "fixture": "0/0/0",
+      "steps": [
+        "Set all weights to zero",
+        "Request recommendation",
+        "Inspect status and UI"
+      ],
+      "oracles": [
+        "Inputs accepted for validation",
+        "No division by zero",
+        "No rank returned; clear instruction to set a nonzero weight"
+      ],
+      "expected": "No rank returned; clear instruction to set a nonzero weight",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-019",
+      "group": "P4",
+      "title": "Confidence vs preference score",
+      "type": "Functional",
+      "objective": "Verify confidence vs preference score against the proposed research acceptance criteria.",
+      "pre": "Proposed confidence policy using freshness and completeness separately from rank",
+      "fixture": "Same rank inputs; fresh versus stale telemetry",
+      "steps": [
+        "Compute preference score for both fixtures",
+        "Compute confidence from data quality",
+        "Inspect ranking eligibility"
+      ],
+      "oracles": [
+        "Preference scores equal before freshness gate",
+        "Stale fixture confidence lower under declared policy",
+        "Stale candidate flagged or excluded; confidence never labeled probability without calibration"
+      ],
+      "expected": "Stale candidate flagged or excluded; confidence never labeled probability without calibration",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-020",
+      "group": "P4",
+      "title": "Deterministic tie handling",
+      "type": "Boundary",
+      "objective": "Verify deterministic tie handling against the proposed research acceptance criteria.",
+      "pre": "Proposed stable secondary sort by facility ID",
+      "fixture": "Equal rank scores for A and B",
+      "steps": [
+        "Rank input order B,A",
+        "Rank input order A,B",
+        "Compare outputs"
+      ],
+      "oracles": [
+        "Both scores equal",
+        "Secondary sort applied",
+        "A precedes B in both runs"
+      ],
+      "expected": "A precedes B in both runs",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-021",
+      "group": "P5",
+      "title": "Facility list response schema",
+      "type": "API",
+      "objective": "Verify facility list response schema against the proposed research acceptance criteria.",
+      "pre": "Proposed mock FastAPI /facilities endpoint",
+      "fixture": "Two valid synthetic records",
+      "steps": [
+        "Send GET /facilities",
+        "Validate status and JSON schema",
+        "Check identifiers and units"
+      ],
+      "oracles": [
+        "HTTP 200",
+        "Array matches documented example schema",
+        "Both unique IDs; capacities and UTC timestamps consistent"
+      ],
+      "expected": "Both unique IDs; capacities and UTC timestamps consistent",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-022",
+      "group": "P5",
+      "title": "Recommendation request validation",
+      "type": "API",
+      "objective": "Verify recommendation request validation against the proposed research acceptance criteria.",
+      "pre": "Proposed mock /recommendations contract",
+      "fixture": "latitude 95; longitude 19.04",
+      "steps": [
+        "Send invalid request",
+        "Inspect response status and error detail",
+        "Inspect ranking service calls"
+      ],
+      "oracles": [
+        "HTTP 422 under proposed FastAPI contract",
+        "Latitude constraint identified",
+        "Ranking not invoked"
+      ],
+      "expected": "Ranking not invoked",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-023",
+      "group": "P5",
+      "title": "Empty recommendation response",
+      "type": "API",
+      "objective": "Verify empty recommendation response against the proposed research acceptance criteria.",
+      "pre": "Mock store has no eligible facilities",
+      "fixture": "Valid destination; radius 100 m",
+      "steps": [
+        "Send valid request",
+        "Inspect status and list",
+        "Inspect user-facing metadata"
+      ],
+      "oracles": [
+        "HTTP 200 under proposed contract",
+        "Empty recommendations array",
+        "Reason indicates no eligible facilities, not server failure"
+      ],
+      "expected": "Reason indicates no eligible facilities, not server failure",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-024",
+      "group": "P5",
+      "title": "OpenAPI contract compatibility",
+      "type": "API",
+      "objective": "Verify openapi contract compatibility against the proposed research acceptance criteria.",
+      "pre": "Versioned example schema and mock response",
+      "fixture": "Required fields facility_id, score, data_age_seconds",
+      "steps": [
+        "Load pinned OpenAPI contract",
+        "Validate mock response",
+        "Remove required score and validate again"
+      ],
+      "oracles": [
+        "Schema available",
+        "Valid response passes contract check",
+        "Modified response fails validation"
+      ],
+      "expected": "Modified response fails validation",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-025",
+      "group": "P5",
+      "title": "Storage failure handling",
+      "type": "Negative",
+      "objective": "Verify storage failure handling against the proposed research acceptance criteria.",
+      "pre": "Mock storage adapter raises controlled exception",
+      "fixture": "Database unavailable",
+      "steps": [
+        "Request recommendations",
+        "Inspect returned status and error body",
+        "Inspect logs"
+      ],
+      "oracles": [
+        "Failure detected",
+        "HTTP 503 per proposed contract; no stack trace or stale data presented as fresh",
+        "Correlation ID and failure category logged"
+      ],
+      "expected": "Correlation ID and failure category logged",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-026",
+      "group": "P6",
+      "title": "Chronological train/test split",
+      "type": "ML design",
+      "objective": "Verify chronological train/test split against the proposed research acceptance criteria.",
+      "pre": "Future historical series with timestamp and target",
+      "fixture": "Training Jan 1–20; validation Jan 21–25; test Jan 26–31",
+      "steps": [
+        "Sort by timestamp",
+        "Split before fitting preprocessing",
+        "Check partition ranges"
+      ],
+      "oracles": [
+        "Chronological order established",
+        "Scaler fitted using training only",
+        "No overlapping or future timestamps in training features"
+      ],
+      "expected": "No overlapping or future timestamps in training features",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-027",
+      "group": "P6",
+      "title": "Persistence baseline MAE",
+      "type": "ML design",
+      "objective": "Verify persistence baseline mae against the proposed research acceptance criteria.",
+      "pre": "Synthetic holdout with supplied previous-step predictions",
+      "fixture": "Actual [10,20,30]; predicted [12,18,33]",
+      "steps": [
+        "Compute absolute errors",
+        "Average errors",
+        "Compare analytical oracle"
+      ],
+      "oracles": [
+        "Errors [2,2,3]",
+        "MAE = 7/3 spaces",
+        "Computed MAE within 1e-6 of 2.333333"
+      ],
+      "expected": "Computed MAE within 1e-6 of 2.333333",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-028",
+      "group": "P6",
+      "title": "Regression metric RMSE",
+      "type": "ML design",
+      "objective": "Verify regression metric rmse against the proposed research acceptance criteria.",
+      "pre": "Synthetic predictions with known errors",
+      "fixture": "Actual [10,20,30]; predicted [10,23,26]",
+      "steps": [
+        "Compute squared errors",
+        "Average then square root",
+        "Compare analytical oracle"
+      ],
+      "oracles": [
+        "Squared errors [0,9,16]",
+        "RMSE = sqrt(25/3)",
+        "RMSE within 1e-6 of 2.886751"
+      ],
+      "expected": "RMSE within 1e-6 of 2.886751",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-029",
+      "group": "P6",
+      "title": "Classification precision and recall",
+      "type": "ML design",
+      "objective": "Verify classification precision and recall against the proposed research acceptance criteria.",
+      "pre": "Binary target: full occupancy, positive label 1",
+      "fixture": "TP 8; FP 2; FN 4; TN 6",
+      "steps": [
+        "Construct confusion matrix",
+        "Calculate precision and recall",
+        "Record F1 and zero-denominator convention"
+      ],
+      "oracles": [
+        "Counts match fixture",
+        "Precision 0.8; recall 2/3",
+        "F1 8/11 ≈ 0.727273; convention declared"
+      ],
+      "expected": "F1 8/11 ≈ 0.727273; convention declared",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    },
+    {
+      "id": "PI-030",
+      "group": "P6",
+      "title": "Model comparison reproducibility",
+      "type": "ML design",
+      "objective": "Verify model comparison reproducibility against the proposed research acceptance criteria.",
+      "pre": "Future benchmark pipeline with versioned split and seed",
+      "fixture": "Persistence baseline versus RF/GBDT; seed 42",
+      "steps": [
+        "Freeze data snapshot, feature set and split",
+        "Run each model with recorded configuration",
+        "Export metrics and provenance"
+      ],
+      "oracles": [
+        "Identical holdout for all models",
+        "Training and tuning exclude test set",
+        "Report includes MAE/RMSE, versions and seed; no superiority claim without measured results"
+      ],
+      "expected": "Report includes MAE/RMSE, versions and seed; no superiority claim without measured results",
+      "status": "Not executed",
+      "scope": "Planned academic test design; synthetic fixture, not a measured research result."
+    }
+  ]
+}

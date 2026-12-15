@@ -1,0 +1,420 @@
+{
+  "diagrams": [
+    {
+      "id": "zf-sequence",
+      "title": "Configuration persistence",
+      "kind": "Sequence",
+      "areas": [
+        "zf"
+      ],
+      "cases": [
+        "ZF-001",
+        "ZF-020"
+      ],
+      "description": "Compare approved example UI, REST response and persisted data. No live endpoint or internal schema is reproduced.",
+      "file": "assets/diagrams/zf-sequence.svg"
+    },
+    {
+      "id": "zf-lifecycle",
+      "title": "Configuration lifecycle",
+      "kind": "Activity",
+      "areas": [
+        "zf"
+      ],
+      "cases": [
+        "ZF-007",
+        "ZF-014",
+        "ZF-016"
+      ],
+      "description": "Example approval and release workflow, not an original manufacturing state specification.",
+      "file": "assets/diagrams/zf-lifecycle.svg"
+    },
+    {
+      "id": "bench-topology",
+      "title": "Physical CAN test bench",
+      "kind": "Architecture",
+      "areas": [
+        "bench"
+      ],
+      "cases": [
+        "BENCH-001",
+        "BENCH-004",
+        "BENCH-008",
+        "BENCH-010"
+      ],
+      "description": "Logical bench components, not an actual wiring diagram or HiL topology.",
+      "file": "assets/diagrams/bench-topology.svg"
+    },
+    {
+      "id": "link-state",
+      "title": "Connection loss and recovery",
+      "kind": "State machine",
+      "areas": [
+        "bench",
+        "zfbike",
+        "fischer",
+        "vmax"
+      ],
+      "cases": [
+        "BENCH-003",
+        "APP-003",
+        "FIS-003",
+        "VMAX-001"
+      ],
+      "description": "Expected behavior model: distinguish fresh data, unavailable state and recovery.",
+      "file": "assets/diagrams/link-state.svg"
+    },
+    {
+      "id": "ble-sequence",
+      "title": "BLE service discovery and read",
+      "kind": "Sequence",
+      "areas": [
+        "sigma",
+        "protocol"
+      ],
+      "cases": [
+        "SIG-012",
+        "SIG-013",
+        "SIG-014"
+      ],
+      "description": "Independent GATT example with a readable Battery Level characteristic; not a ROX-specific GATT map.",
+      "file": "assets/diagrams/ble-sequence.svg"
+    },
+    {
+      "id": "ant-reference",
+      "title": "ANT+ sensor simulation",
+      "kind": "Signal validation",
+      "areas": [
+        "sigma",
+        "bench"
+      ],
+      "cases": [
+        "SIG-002",
+        "SIG-006",
+        "SIG-007",
+        "SIG-008"
+      ],
+      "description": "Original educational tool model, not an actual SimulANT or SIGMA screenshot.",
+      "file": "assets/diagrams/ant-reference.svg"
+    },
+    {
+      "id": "firmware-flow",
+      "title": "Firmware regression workflow",
+      "kind": "Activity",
+      "areas": [
+        "sigma",
+        "bench",
+        "zfbike"
+      ],
+      "cases": [
+        "SIG-004",
+        "SIG-021",
+        "BENCH-016",
+        "APP-006"
+      ],
+      "description": "Approved update, version check, restart and regression. No real firmware binaries.",
+      "file": "assets/diagrams/firmware-flow.svg"
+    },
+    {
+      "id": "pairing",
+      "title": "Connected mobile application",
+      "kind": "Sequence",
+      "areas": [
+        "zfbike",
+        "fantic",
+        "fischer",
+        "navie",
+        "vmax"
+      ],
+      "cases": [
+        "APP-002",
+        "FAN-001",
+        "FIS-002",
+        "NAV-004",
+        "VMAX-002"
+      ],
+      "description": "Generic connected-device workflow; protocol depends on the supported device.",
+      "file": "assets/diagrams/pairing.svg"
+    },
+    {
+      "id": "compatibility",
+      "title": "Compatibility decision flow",
+      "kind": "Activity",
+      "areas": [
+        "fantic",
+        "fischer",
+        "navie"
+      ],
+      "cases": [
+        "FAN-004",
+        "FAN-006",
+        "FIS-004",
+        "NAV-006"
+      ],
+      "description": "Validate supported platform/firmware and capabilities without assuming every combination was personally tested.",
+      "file": "assets/diagrams/compatibility.svg"
+    },
+    {
+      "id": "nav-flow",
+      "title": "Navigation input validation",
+      "kind": "Activity",
+      "areas": [
+        "navie",
+        "vmax",
+        "sigma"
+      ],
+      "cases": [
+        "NAV-003",
+        "VMAX-004",
+        "SIG-005"
+      ],
+      "description": "Schematic route import, constraints, route creation and navigation validation.",
+      "file": "assets/diagrams/nav-flow.svg"
+    },
+    {
+      "id": "ev-energy",
+      "title": "Energy deviation & reserve",
+      "kind": "Data visualization",
+      "areas": [
+        "ev",
+        "patents"
+      ],
+      "cases": [
+        "EV-001",
+        "EV-009",
+        "EV-010"
+      ],
+      "description": "Synthetic example of planned and observed battery state; no original measurements.",
+      "file": "assets/diagrams/ev-energy.svg"
+    },
+    {
+      "id": "range-region",
+      "title": "Reachable region concept",
+      "kind": "Algorithm illustration",
+      "areas": [
+        "ev",
+        "patents",
+        "navie"
+      ],
+      "cases": [
+        "EV-002",
+        "NAV-005"
+      ],
+      "description": "Original schematic inspired by public range-calculation research. No patent figure reproduced.",
+      "file": "assets/diagrams/range-region.svg"
+    },
+    {
+      "id": "isotp-seq",
+      "title": "ISO-TP segmented transfer",
+      "kind": "Sequence",
+      "areas": [
+        "lab",
+        "protocol"
+      ],
+      "cases": [
+        "LAB-007",
+        "LAB-008"
+      ],
+      "description": "Planned independent protocol example; First Frame, Flow Control and Consecutive Frames.",
+      "file": "assets/diagrams/isotp-seq.svg"
+    },
+    {
+      "id": "uds-seq",
+      "title": "UDS diagnostic read",
+      "kind": "Sequence",
+      "areas": [
+        "lab",
+        "protocol"
+      ],
+      "cases": [
+        "LAB-009",
+        "LAB-010"
+      ],
+      "description": "Planned independent diagnostic exchange; example DID with synthetic data.",
+      "file": "assets/diagrams/uds-seq.svg"
+    },
+    {
+      "id": "pi-pipeline",
+      "title": "Parking decision-support data flow",
+      "kind": "Architecture",
+      "areas": [
+        "research"
+      ],
+      "cases": [
+        "PI-001",
+        "PI-009",
+        "PI-016",
+        "PI-021"
+      ],
+      "description": "Planned architecture, synthetic fixtures and no production dataset or measured experiment.",
+      "file": "assets/diagrams/pi-pipeline.svg"
+    },
+    {
+      "id": "bench-use-case",
+      "title": "Physical test bench use cases",
+      "kind": "UML use case",
+      "areas": [
+        "bench"
+      ],
+      "cases": [
+        "BENCH-001",
+        "BENCH-004",
+        "BENCH-014",
+        "BENCH-017"
+      ],
+      "description": "Actor and test boundary model reconstructed from functional bench experience.",
+      "file": "assets/diagrams/bench-use-case.svg"
+    },
+    {
+      "id": "gatt-inspector",
+      "title": "BLE characteristic inspector",
+      "kind": "Tool illustration",
+      "areas": [
+        "sigma",
+        "protocol"
+      ],
+      "cases": [
+        "SIG-013",
+        "SIG-014"
+      ],
+      "description": "Original nRF Connect-inspired instructional screen, not manufacturer UI or a screenshot from former employment.",
+      "file": "assets/diagrams/gatt-inspector.svg"
+    }
+  ],
+  "photos": [
+    {
+      "id": "motor",
+      "title": "Shimano EP8 drive unit",
+      "author": "Alextredz / Tredz",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:E-bike_electric_motor_shimano_ep_8.jpg",
+      "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/E-bike_electric_motor_shimano_ep_8.jpg/960px-E-bike_electric_motor_shimano_ep_8.jpg",
+      "areas": [
+        "bench",
+        "zf",
+        "fantic",
+        "navie"
+      ],
+      "description": "Representative drive unit, not a ZF/SACHS product or evidence of earlier work.",
+      "credit": "https://www.tredz.co.uk/",
+      "status": "Online reference only; local copy not downloaded",
+      "changes": "None; displayed at responsive size"
+    },
+    {
+      "id": "sensors",
+      "title": "Cycling computer and ANT+ sensors",
+      "author": "JaredMcKenzie",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Bike_computer_and_sensors_set_1.jpg",
+      "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Bike_computer_and_sensors_set_1.jpg/500px-Bike_computer_and_sensors_set_1.jpg",
+      "areas": [
+        "sigma",
+        "bench"
+      ],
+      "description": "iGPSPORT BSC300T and sensors (2026); not the historical SIGMA setup.",
+      "credit": null,
+      "status": "Online reference only; local copy not downloaded",
+      "changes": "None; displayed at responsive size"
+    },
+    {
+      "id": "hmi",
+      "title": "E-bike display closeup",
+      "author": "Nenad Stojkovic",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Electric_bike_display_closeup._%2851953076608%29.jpg",
+      "preview": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Electric_bike_display_closeup._%2851953076608%29.jpg",
+      "areas": [
+        "zf",
+        "zfbike",
+        "fischer",
+        "fantic"
+      ],
+      "description": "Representative AEG display, not a confirmed tested model.",
+      "credit": null,
+      "status": "Online reference only; local copy not downloaded",
+      "changes": "None; displayed at responsive size"
+    },
+    {
+      "id": "scooter",
+      "title": "Electric stand-up scooter",
+      "author": "Prosper216",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Electric_Scooter.jpg",
+      "preview": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Electric_Scooter.jpg",
+      "areas": [
+        "vmax"
+      ],
+      "description": "Generic scooter reference, not VMAX.",
+      "credit": null,
+      "status": "Online reference only; local copy not downloaded",
+      "changes": "None; displayed at responsive size"
+    },
+    {
+      "id": "charger",
+      "title": "Electric car charging station",
+      "author": "Fortunate4now",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Electric_car_charging_station.jpg",
+      "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Electric_car_charging_station.jpg/960px-Electric_car_charging_station.jpg",
+      "areas": [
+        "ev",
+        "research"
+      ],
+      "description": "Representative charging station; not a product screenshot or current availability.",
+      "credit": null,
+      "status": "Online reference only; local copy not downloaded",
+      "changes": "None; displayed at responsive size"
+    }
+  ],
+  "linkOnly": [
+    {
+      "title": "SIGMA ROX 12.1 EVO media pack",
+      "source": "https://roxassets.sigmasport.com/",
+      "status": "Manufacturer “Free to use” label; scope still to be confirmed",
+      "areas": [
+        "sigma"
+      ]
+    },
+    {
+      "title": "ZF press images",
+      "source": "https://press.zf.com/press/en/terms_of_use.html",
+      "status": "No reuse without clarification",
+      "areas": [
+        "zf",
+        "bench"
+      ]
+    },
+    {
+      "title": "nRF Connect documentation",
+      "source": "https://github.com/nordicsemi/Android-nRF-Connect",
+      "status": "Link only; no screenshot redistribution assumed",
+      "areas": [
+        "sigma",
+        "protocol"
+      ]
+    },
+    {
+      "title": "Garmin ANT development resources",
+      "source": "https://developer.garmin.com/ant-program/downloads/",
+      "status": "Link only; no software screenshot reuse assumed",
+      "areas": [
+        "sigma",
+        "bench"
+      ]
+    },
+    {
+      "title": "GPS Tuner public range patent",
+      "source": "https://patents.google.com/patent/EP3033593B1/en",
+      "status": "Link only; original schematic used instead of copying patent figure",
+      "areas": [
+        "patents",
+        "ev"
+      ]
+    }
+  ]
+}

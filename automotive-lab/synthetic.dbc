@@ -1,0 +1,8 @@
+VERSION "Independent educational fixtures"
+NS_ :
+BS_:
+BU_: ECU Tester
+BO_ 384 MotorSpeed: 8 ECU
+ SG_ RPM : 0|16@1+ (1,0) [0|65535] "rpm" Tester
+BO_ 640 BatteryState: 8 ECU
+ SG_ SoC : 0|8@1+ (1,0) [0|100] "%" Tester

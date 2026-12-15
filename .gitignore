@@ -1,0 +1,45 @@
+# Node.js / Astro
+node_modules/
+dist/
+.astro/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+
+# Release archives
+*.zip
+
+# Local raw test reports
+/automotive-lab/results/junit.xml
+/automotive-lab/results/pytest.txt
+
+# Superseded validation reports
+/validation-browser.txt
+/validation-build.txt

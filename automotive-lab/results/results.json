@@ -1,0 +1,175 @@
+{
+  "timestamp": "2026-12-15T18:46:03.089828+01:00",
+  "python": "3.12.7",
+  "pytest": "9.2.0",
+  "duration": 0.381,
+  "cases": [
+    {
+      "id": "test_virtual_can_dbc",
+      "kind": "integration",
+      "status": "PASS",
+      "seconds": 0.176,
+      "reason": ""
+    },
+    {
+      "id": "test_isotp_virtual_transfer",
+      "kind": "integration",
+      "status": "PASS",
+      "seconds": 0.046,
+      "reason": ""
+    },
+    {
+      "id": "test_uds_response_codec",
+      "kind": "integration",
+      "status": "PASS",
+      "seconds": 0.064,
+      "reason": ""
+    },
+    {
+      "id": "LAB-001",
+      "kind": "model",
+      "status": "PASS",
+      "seconds": 0.0,
+      "reason": ""
+    },
+    {
+      "id": "LAB-002",
+      "kind": "model",
+      "status": "PASS",
+      "seconds": 0.001,
+      "reason": ""
+    },
+    {
+      "id": "LAB-003",
+      "kind": "model",
+      "status": "PASS",
+      "seconds": 0.0,
+      "reason": ""
+    },
+    {
+      "id": "LAB-004",
+      "kind": "model",
+      "status": "PASS",
+      "seconds": 0.0,
+      "reason": ""
+    },
+    {
+      "id": "LAB-005",
+      "kind": "model",
+      "status": "PASS",
+      "seconds": 0.0,
+      "reason": ""
+    },
+    {
+      "id": "LAB-006",
+      "kind": "model",
+      "status": "PASS",
+      "seconds": 0.0,
+      "reason": ""
+    },
+    {
+      "id": "LAB-007",
+      "kind": "model",
+      "status": "PASS",
+      "seconds": 0.0,
+      "reason": ""
+    },
+    {
+      "id": "LAB-008",
+      "kind": "model",
+      "status": "PASS",
+      "seconds": 0.0,
+      "reason": ""
+    },
+    {
+      "id": "LAB-009",
+      "kind": "model",
+      "status": "PASS",
+      "seconds": 0.0,
+      "reason": ""
+    },
+    {
+      "id": "LAB-010",
+      "kind": "model",
+      "status": "PASS",
+      "seconds": 0.001,
+      "reason": ""
+    }
+  ],
+  "traces": {
+    "ISO-TP 20-byte payload": [
+      {
+        "ms": 0,
+        "id": "0x700",
+        "data": "10 14 00 01 02 03 04 05"
+      },
+      {
+        "ms": 0,
+        "id": "0x708",
+        "data": "30 01 05 AA AA AA AA AA"
+      },
+      {
+        "ms": 5,
+        "id": "0x700",
+        "data": "21 06 07 08 09 0A 0B 0C"
+      },
+      {
+        "ms": 5,
+        "id": "0x708",
+        "data": "30 01 05 AA AA AA AA AA"
+      },
+      {
+        "ms": 10,
+        "id": "0x700",
+        "data": "22 0D 0E 0F 10 11 12 13"
+      }
+    ],
+    "UDS request (separate transfer clock)": [
+      {
+        "ms": 0,
+        "id": "0x700",
+        "data": "03 22 F1 90 AA AA AA AA"
+      }
+    ],
+    "UDS positive response": [
+      {
+        "ms": 0,
+        "id": "0x708",
+        "data": "10 14 62 F1 90 4C 41 42"
+      },
+      {
+        "ms": 0,
+        "id": "0x700",
+        "data": "30 01 05 AA AA AA AA AA"
+      },
+      {
+        "ms": 5,
+        "id": "0x708",
+        "data": "21 30 30 30 30 30 30 30"
+      },
+      {
+        "ms": 5,
+        "id": "0x700",
+        "data": "30 01 05 AA AA AA AA AA"
+      },
+      {
+        "ms": 10,
+        "id": "0x708",
+        "data": "22 30 30 30 30 30 30 31"
+      }
+    ],
+    "UDS negative response": [
+      {
+        "ms": 0,
+        "id": "0x708",
+        "data": "03 7F 22 31 AA AA AA AA"
+      }
+    ]
+  },
+  "sourceHashes": {
+    "model.py": "804a1ff1f98bc71724bfa4c382f55100dc3f04705d27a81f1aa698d79e86c3c0",
+    "tests\\test_integration.py": "3740f3131982f5498863033dfd5b4767242a2cceecb3212330c97fdc35f92ceb",
+    "tests\\test_model.py": "0e8f1b552c8cbac65925606cabae9a12d331b0ccfdaa224dabd3b127125dceb1"
+  },
+  "scope": "Deterministic educational model; optional integration smoke tests are separate. No hardware, real timing or ISO conformance evidence."
+}

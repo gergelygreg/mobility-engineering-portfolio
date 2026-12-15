@@ -1,0 +1,16 @@
+---
+import Sidebar from './Sidebar.astro';
+import Header from './Header.astro';
+---
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <Sidebar />
+  <button id="backdrop" class="backdrop" aria-label="Close navigation"></button>
+  <div>
+    <Header />
+    <main class="main" id="main" tabindex="-1"><noscript>JavaScript is required for the interactive portfolio. The test catalogues are included in the repository.</noscript></main>
+  </div>
+</div>
+<script>
+  import '../client/portfolio.js';
+</script>

@@ -1,0 +1,5 @@
+-r requirements.txt
+python-can>=4.4,<5
+cantools>=39,<42
+can-isotp>=2,<3
+udsoncan>=1.23,<2
