@@ -1553,20 +1553,22 @@
       "group": "S6",
       "title": "SIGMA RIDE activity synchronization",
       "type": "Integration",
-      "objective": "Validate: SIGMA RIDE activity synchronization. Compare each observed result with the specified criterion.",
-      "pre": "Compatible app/firmware and authorized test account.",
-      "fixture": "Synthetic activity with known distance and time",
+      "objective": "Check that importing the same activity twice preserves distance and elapsed time without creating a duplicate.",
+      "pre": "Use an authorized test account with no matching activity and a compatible device or fixture. The example assumes metric units, two distance decimals and elapsed time in seconds.",
+      "fixture": "Synthetic contract only · SYNC-023 · 12,500 m · 2,250 s elapsed · one completed activity. These are portfolio assumptions, not vendor requirements.",
       "steps": [
-        "Pair device and app",
-        "Synchronize test activity",
-        "Compare supported fields against source"
+        "Pair the source with the test account and verify the initial activity count.",
+        "Synchronize SYNC-023 and wait for completion.",
+        "Compare distance and elapsed time with the source.",
+        "Repeat synchronization without editing the activity. Refresh the activity list."
       ],
       "oracles": [
-        "Expected connection established",
-        "Activity appears once in app",
-        "Values match documented conversions and tolerances"
+        "The intended source is connected. No record matches SYNC-023.",
+        "Exactly one record matches the synthetic activity.",
+        "The record shows 12.50 km and 00:37:30 elapsed.",
+        "One matching record remains, with both values unchanged."
       ],
-      "expected": "All step-level criteria must be met. Final check: Values match documented conversions and tolerances",
+      "expected": "Matching records before, after first sync and after replay must be 0 → 1 → 1. Both imports must preserve 12.50 km and 00:37:30. A duplicate, missing record or changed value fails this example.",
       "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
       "priority": "High"
     },
@@ -2702,9 +2704,9 @@
       "project": "lab",
       "group": "L1",
       "title": "Simulated CAN signal decoding",
-      "type": "Planned lab",
+      "type": "Functional",
       "objective": "Validate simulated CAN signal decoding against the declared reference and step-level criteria.",
-      "pre": "Independent fictional DBC definition and local virtual bus harness planned.",
+      "pre": "Synthetic encoder and receiver on an in-memory bus. DBC decoding is a separate integration check.",
       "fixture": "CAN ID 0x180; unsigned little-endian RPM, scale 1, 85 RPM",
       "steps": [
         "Encode fixture using independent definition",
@@ -2717,7 +2719,7 @@
         "Exact match; no proprietary CAN mapping claimed"
       ],
       "expected": "All step-level criteria must be met. Final check: Exact match; no proprietary CAN mapping claimed",
-      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "scope": "Independent Python model with synthetic inputs. No historical employer data or hardware measurements.",
       "priority": "High"
     },
     {
@@ -2725,8 +2727,8 @@
       "project": "lab",
       "group": "L1",
       "title": "CAN signal range validation",
-      "type": "Planned lab",
-      "objective": "Validate cAN signal range validation against the declared reference and step-level criteria.",
+      "type": "Boundary",
+      "objective": "Validate CAN signal range validation against the declared reference and step-level criteria.",
       "pre": "Fictional 8-bit unsigned SoC signal with 0–100 application range.",
       "fixture": "0, 100, 101 percent",
       "steps": [
@@ -2740,7 +2742,7 @@
         "No invalid value published as valid SoC"
       ],
       "expected": "All step-level criteria must be met. Final check: No invalid value published as valid SoC",
-      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "scope": "Independent Python model with synthetic inputs. No historical employer data or hardware measurements.",
       "priority": "High"
     },
     {
@@ -2748,7 +2750,7 @@
       "project": "lab",
       "group": "L1",
       "title": "Virtual message ID filtering",
-      "type": "Planned lab",
+      "type": "Functional",
       "objective": "Validate virtual message ID filtering against the declared reference and step-level criteria.",
       "pre": "Local virtual CAN bus with synthetic identifiers and receive filter.",
       "fixture": "Target 0x180; other 0x181",
@@ -2763,7 +2765,7 @@
         "Unrelated frame excluded from target consumer"
       ],
       "expected": "All step-level criteria must be met. Final check: Unrelated frame excluded from target consumer",
-      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "scope": "Independent Python model with synthetic inputs. No historical employer data or hardware measurements.",
       "priority": "High"
     },
     {
@@ -2771,8 +2773,8 @@
       "project": "lab",
       "group": "L1",
       "title": "CAN message timeout and recovery",
-      "type": "Planned lab",
-      "objective": "Validate cAN message timeout and recovery against the declared reference and step-level criteria.",
+      "type": "Recovery",
+      "objective": "Validate CAN message timeout and recovery against the declared reference and step-level criteria.",
       "pre": "Virtual producer and consumer with deterministic test clock.",
       "fixture": "Expected interval 100 ms; fixture timeout 300 ms",
       "steps": [
@@ -2786,7 +2788,7 @@
         "Fresh state restored; timeout event recorded"
       ],
       "expected": "All step-level criteria must be met. Final check: Fresh state restored; timeout event recorded",
-      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "scope": "Independent Python model with synthetic inputs. No historical employer data or hardware measurements.",
       "priority": "High"
     },
     {
@@ -2794,7 +2796,7 @@
       "project": "lab",
       "group": "L1",
       "title": "Injected signal decoding discrepancy",
-      "type": "Planned lab",
+      "type": "Negative",
       "objective": "Validate injected signal decoding discrepancy against the declared reference and step-level criteria.",
       "pre": "Independent mock encoder and receiver oracle.",
       "fixture": "Expected 85 RPM; decoded 90 RPM",
@@ -2806,10 +2808,10 @@
       "oracles": [
         "85 equals 85",
         "Observed 90 differs from reference",
-        "Test reports failure and records expected/actual values"
+        "The comparator raises an assertion containing expected=85 and actual=90."
       ],
-      "expected": "All step-level criteria must be met. Final check: Test reports failure and records expected/actual values",
-      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "expected": "The clean value must match. The Python test passes only if the comparison rejects 90 RPM and reports both values.",
+      "scope": "Independent Python model with synthetic inputs. No historical employer data or hardware measurements.",
       "priority": "High"
     },
     {
@@ -2817,9 +2819,9 @@
       "project": "lab",
       "group": "L2",
       "title": "ISO-TP single-frame payload",
-      "type": "Planned lab",
-      "objective": "Validate iSO-TP single-frame payload against the declared reference and step-level criteria.",
-      "pre": "Independent virtual classical CAN normal addressing harness planned.",
+      "type": "Functional",
+      "objective": "Validate ISO-TP single-frame payload against the declared reference and step-level criteria.",
+      "pre": "Independent virtual classical CAN normal addressing harness.",
       "fixture": "UDS payload 22 F1 90; ISO-TP length 3",
       "steps": [
         "Transmit three-byte payload",
@@ -2832,7 +2834,7 @@
         "No extra padding delivered as payload"
       ],
       "expected": "All step-level criteria must be met. Final check: No extra padding delivered as payload",
-      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "scope": "Independent Python model with synthetic inputs. No historical employer data or hardware measurements.",
       "priority": "High"
     },
     {
@@ -2840,10 +2842,10 @@
       "project": "lab",
       "group": "L2",
       "title": "ISO-TP multi-frame reassembly",
-      "type": "Planned lab",
-      "objective": "Validate iSO-TP multi-frame reassembly against the declared reference and step-level criteria.",
-      "pre": "Independent virtual classical CAN normal addressing harness planned.",
-      "fixture": "20-byte synthetic payload; flow control CTS",
+      "type": "Integration",
+      "objective": "Validate ISO-TP multi-frame reassembly against the declared reference and step-level criteria.",
+      "pre": "Independent virtual classical CAN normal addressing harness.",
+      "fixture": "20 synthetic bytes (00 through 13 hex), block size 1, simulated separation time 5 ms.",
       "steps": [
         "Send payload",
         "Exchange flow control and consecutive frames",
@@ -2851,11 +2853,11 @@
       ],
       "oracles": [
         "First Frame declares length 20",
-        "Sequence follows configured block size and separation time",
+        "First Frame → Flow Control → CF1 → Flow Control → CF2. The two data frames arrive at simulated 5 and 10 ms.",
         "All 20 bytes in order, without padding"
       ],
       "expected": "All step-level criteria must be met. Final check: All 20 bytes in order, without padding",
-      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "scope": "Independent Python model with synthetic inputs. No historical employer data or hardware measurements.",
       "priority": "High"
     },
     {
@@ -2863,8 +2865,8 @@
       "project": "lab",
       "group": "L2",
       "title": "ISO-TP sequence mismatch",
-      "type": "Planned lab",
-      "objective": "Validate iSO-TP sequence mismatch against the declared reference and step-level criteria.",
+      "type": "Negative",
+      "objective": "Validate ISO-TP sequence mismatch against the declared reference and step-level criteria.",
       "pre": "Virtual transport fixture with deliberate incorrect consecutive-frame sequence.",
       "fixture": "Expected CF sequence 1; injected sequence 2",
       "steps": [
@@ -2878,7 +2880,7 @@
         "No corrupt complete message delivered; error recorded"
       ],
       "expected": "All step-level criteria must be met. Final check: No corrupt complete message delivered; error recorded",
-      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "scope": "Independent Python model with synthetic inputs. No historical employer data or hardware measurements.",
       "priority": "High"
     },
     {
@@ -2886,9 +2888,9 @@
       "project": "lab",
       "group": "L2",
       "title": "UDS ReadDataByIdentifier",
-      "type": "Planned lab",
-      "objective": "Validate uDS ReadDataByIdentifier against the declared reference and step-level criteria.",
-      "pre": "Independent simulated UDS server and client planned; no real ECU.",
+      "type": "Functional",
+      "objective": "Validate UDS ReadDataByIdentifier against the declared reference and step-level criteria.",
+      "pre": "Independent simulated UDS server and client; no real ECU.",
       "fixture": "Request 22 F1 90; synthetic 17-character VIN fixture",
       "steps": [
         "Send request to local mock server",
@@ -2901,7 +2903,7 @@
         "Exactly matches synthetic VIN; no real vehicle accessed"
       ],
       "expected": "All step-level criteria must be met. Final check: Exactly matches synthetic VIN; no real vehicle accessed",
-      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "scope": "Independent Python model with synthetic inputs. No historical employer data or hardware measurements.",
       "priority": "High"
     },
     {
@@ -2909,8 +2911,8 @@
       "project": "lab",
       "group": "L2",
       "title": "UDS unsupported identifier response",
-      "type": "Planned lab",
-      "objective": "Validate uDS unsupported identifier response against the declared reference and step-level criteria.",
+      "type": "Negative",
+      "objective": "Validate UDS unsupported identifier response against the declared reference and step-level criteria.",
       "pre": "Independent mock UDS server with declared DID support and session.",
       "fixture": "Request 22 F1 99; mock unsupported DID rule",
       "steps": [
@@ -2924,7 +2926,7 @@
         "Negative response decoded as request out of range; no data falsely returned"
       ],
       "expected": "All step-level criteria must be met. Final check: Negative response decoded as request out of range; no data falsely returned",
-      "scope": "Independent planned lab design. No previous employer activity, physical HiL, real vehicle access or implemented protocol harness claimed.",
+      "scope": "Independent Python model with synthetic inputs. No historical employer data or hardware measurements.",
       "priority": "High"
     }
   ]

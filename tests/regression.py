@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         mode='Astro preview URL: '+url
     else:
         # Browser in this environment may deny file://; set_content tests the exact generated HTML.
-        p.set_content((ROOT/'preview/index.html').read_text(),wait_until='load')
+        p.set_content((ROOT/'preview/index.html').read_text(encoding='utf-8'),wait_until='load')
         mode='Generated offline HTML, directly loaded (not Astro build)'
     expect(p.locator('#main h1')).to_contain_text('Testing mobility.')
     check('home renders',True)
@@ -53,9 +53,9 @@ with sync_playwright() as pw:
     p.locator('[data-vzoom]').first.click();expect(p.locator('dialog[open]')).to_be_visible();p.keyboard.press('Escape');expect(p.locator('dialog')).to_have_count(0);check('diagram zoom and close',True)
     route('lab');check('13 recorded lab outcomes',p.locator('#python-results tbody').first.locator('tr').count()==13)
     p.locator('#online').uncheck();p.locator('#labrun').click();check('communication loss', 'OFFLINE' in p.locator('#labstatus').inner_text())
-    p.locator('#online').check();p.locator('#inject').check();p.locator('#labrun').click();check('fault injection', 'FAIL' in p.locator('#main').inner_text())
+    p.locator('#online').check();p.locator('#inject').check();p.locator('#labrun').click();check('fault injection', p.locator('#lablog').inner_text().splitlines()[-1].startswith('[CHECK] FAIL') and 'MISMATCH' in p.locator('#laboutput').inner_text())
     with p.expect_download() as dl:p.locator('#download-lab-json').click()
-    check('recorded JSON download matches source',json.loads(Path(dl.value.path()).read_text())==read('automotive-lab/results/results.json'))
+    check('recorded JSON download matches source',json.loads(Path(dl.value.path()).read_text(encoding='utf-8'))==read('automotive-lab/results/results.json'))
     route('research/demo');check('parking demo visible',p.locator('#parkingmap').count()==1)
     for el in p.locator('[data-weight]').all():el.fill('0')
     check('zero weights handled', 'Set at least one nonzero weight' in p.locator('#ranking').inner_text())

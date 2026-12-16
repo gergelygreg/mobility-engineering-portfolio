@@ -215,7 +215,7 @@
         "LAB-007",
         "LAB-008"
       ],
-      "description": "Planned independent protocol example; First Frame, Flow Control and Consecutive Frames.",
+      "description": "LAB-007 · 20 bytes in the model trace. A block size of one requires a second Flow Control frame. LAB-008 tests a separate sequence error.",
       "file": "assets/diagrams/isotp-seq.svg"
     },
     {
@@ -230,7 +230,7 @@
         "LAB-009",
         "LAB-010"
       ],
-      "description": "Planned independent diagnostic exchange; example DID with synthetic data.",
+      "description": "LAB-009 reads a synthetic VIN. LAB-010 asks for F1 99, which the mock ECU rejects with 7F 22 31.",
       "file": "assets/diagrams/uds-seq.svg"
     },
     {

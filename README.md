@@ -1,6 +1,6 @@
 # Automotive & Intelligent Mobility Engineering Portfolio - v1.0.0
 
-## Release 1.0.0 - locally validated, deployment pending
+[Open the published portfolio](https://gergelygreg.github.io/mobility-engineering-portfolio/) · [Physical motor bench](https://gergelygreg.github.io/mobility-engineering-portfolio/#bench) · [Python fault detection example](https://gergelygreg.github.io/mobility-engineering-portfolio/#library/LAB-005)
 
 This version introduces an Astro static-site shell and a typed TypeScript data layer while retaining the tested client-side rendering logic from v0.8. The original catalogue JSON files, SVG diagrams, image-credit metadata, and Python lab results have been carried over. Hash-based navigation is deliberately retained to avoid breaking deep links on GitHub Pages. This is a staged migration, not a fully componentized rewrite of each screen. No company-internal artifacts or test execution history are claimed.
 
@@ -49,7 +49,7 @@ src/
   client/format.ts             Typed formatting and escaping helper
   styles/global.css            Original visual language
 assets/diagrams/               17 SVG diagrams
-catalogue.json                 120 reconstructed engineering designs
+catalogue.json                 92 project designs, 18 bench designs, 10 lab designs
 thesis-catalogue.json          30 academic designs
 visual-catalogue.json         Visual metadata and references
 automotive-lab/               Python source, snapshot, optional integration tests
@@ -80,13 +80,11 @@ $env:PORTFOLIO_REPORT = 'validation-astro.txt'
 python tests/regression.py
 ```
 
-The local Astro production-preview regression suite completed with 211 successful checks. Use PORTFOLIO_URL and PORTFOLIO_REPORT environment variables to repeat the run.
+The main regression suite contains 211 checks. Run the eight additional browser tests with `python tests/test_navigation.py -v`. They cover scenario links, selection history, report links, mobile views, search, keyboard navigation and the lab demo. Both suites use `PORTFOLIO_URL` when set.
 
 ## GitHub Pages — manual publication after validation
 
-Create a repository such as `mobility-engineering-portfolio` and commit the project files. Set repository **Settings → Pages → Build and deployment → Source: GitHub Actions**. The workflow tests the actual production build, including the repository-specific base path. For a standard project repository, the expected path is `https://<owner>.github.io/<repository>/`; for a user site named `<owner>.github.io`, the base is `/`.
-
-Pushes and pull requests trigger validation only. To publish from `main`, manually run **Validate portfolio and optionally publish** in Actions with `publish` enabled. The deploy job requires the build and browser regression to succeed. The GitHub Actions workflow itself has not yet been executed. No remote repository or live website has been created by this release.
+Pushes and pull requests trigger validation. To publish from `main`, manually run [Validate portfolio and optionally publish](https://github.com/gergelygreg/mobility-engineering-portfolio/actions/workflows/site.yml) with `publish` enabled. The deploy job requires a successful build and browser regression.
 
 ## Evidence boundaries
 
@@ -94,4 +92,4 @@ Pushes and pull requests trigger validation only. To publish from `main`, manual
 - 17 original SVG diagrams, 5 licensed online photo references and 5 link-only references. No new manufacturer images bundled; permissions remain open. See `IMAGE-CREDITS.md`.
 - The virtual Python lab recorded 13 passing tests: 10 model tests and 3 integration tests covering CAN/DBC, ISO-TP and UDS. These are synthetic lab results, not historical employer or physical HiL results.
 - No real hardware, real HiL, standards conformance, production parking data or measured ML performance is claimed.
-- Full Astro component extraction, cross-browser and accessibility audits, and live hosting remain future work.
+- Full Astro component extraction, cross-browser testing and a full accessibility audit remain future work.
