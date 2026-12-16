@@ -18,7 +18,7 @@ function profileIntro() {
   const projectCount = tests.length - benchCount - labCount;
   const stats = [
     ['#projects', projects.length, 'Professional projects', 'GPS Tuner · 2022–2025'],
-    ['#library', tests.length, 'Engineering test designs', projectCount+' project · '+benchCount+' bench · '+labCount+' lab'],
+    ['#library', tests.length, 'Engineering test designs', projectCount+' project-based tests · '+benchCount+' bench tests · '+labCount+' lab tests'],
     ['#lab/results', report.passed+'/'+report.total, 'Python tests passed', report.models+' model · '+report.integrations+' integration'],
     ['#research/tests', piTests.length, 'Thesis test designs', 'Research in progress']
   ];
