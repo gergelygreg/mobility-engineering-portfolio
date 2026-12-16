@@ -153,7 +153,7 @@
     "E4": [
       "ev",
       "API & weather integration",
-      "Mock authentication, route payload and weather failures satisfy explicit contracts and fallback rules."
+      "The client checks the selected route fields, clears stale trip data after a session error and distinguishes missing forecasts from zero degrees."
     ],
     "L1": [
       "lab",
@@ -171,69 +171,69 @@
       "id": "ZF-001",
       "project": "zf",
       "group": "Z1",
-      "title": "OEM configuration record",
+      "title": "Create and read back an OEM configuration",
       "type": "Functional",
-      "objective": "Validate: OEM configuration record. Compare each observed result with the specified criterion.",
-      "pre": "Synthetic OEM and supported model exist; mock UI/API/DB available.",
-      "fixture": "OEM-A, MODEL-CITY, CFG-101",
+      "objective": "Trace one configuration from the OEM form to the API and database.",
+      "pre": "Start with an empty configurations table. OEM-A owns MODEL-CITY. The mock assigns the supplied ID.",
+      "fixture": "CFG-101 · OEM-A · MODEL-CITY · name City 01 · initial state DRAFT · revision 1",
       "steps": [
-        "Create configuration for OEM-A and MODEL-CITY",
-        "Retrieve CFG-101 through mock API",
-        "Compare persisted record and UI"
+        "Save City 01 with POST /mock/configurations.",
+        "Read GET /mock/configurations/CFG-101 in a new session.",
+        "Run SELECT id, name, revision FROM configurations WHERE id = 'CFG-101' and reload the form."
       ],
       "oracles": [
-        "Valid form accepted; identifier returned",
-        "OEM and model references match input",
-        "All three layers agree on identifier and model"
+        "HTTP 201 returns CFG-101 with status DRAFT and numeric revision 1.",
+        "HTTP 200 returns oemId OEM-A and modelId MODEL-CITY.",
+        "One row reads CFG-101, City 01, 1. The form shows City 01 under OEM-A."
       ],
-      "expected": "All step-level criteria must be met. Final check: All three layers agree on identifier and model",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Creation succeeds only if the ID, owner, name and revision survive a fresh read without a second row.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "Medium"
     },
     {
       "id": "ZF-002",
       "project": "zf",
       "group": "Z2",
-      "title": "Nested component schema",
+      "title": "Missing battery ID in a component list",
       "type": "API",
-      "objective": "Validate: Nested component schema. Compare each observed result with the specified criterion.",
-      "pre": "Mock configuration response contains a component array.",
-      "fixture": "Synthetic components: drive, battery, HMI",
+      "objective": "Catch a missing component ID inside an otherwise valid configuration.",
+      "pre": "Start each run with an empty parts list for draft CFG-101. The mock accepts the complete list or rejects it as a unit.",
+      "fixture": "drive DRIVE-01 · battery BAT-01 · display HMI-01 · the battery is at index 1",
       "steps": [
-        "Retrieve configuration response",
-        "Validate component array and required identifiers",
-        "Compare classes with example enumeration"
+        "PUT all three parts to /mock/configurations/CFG-101/components.",
+        "Reset, remove only the battery id field and repeat the PUT.",
+        "Read the parts list after the rejected write."
       ],
       "oracles": [
-        "Response conforms to example success contract",
-        "Every item has required fields of declared types",
-        "All classes recognized and no malformed item accepted"
+        "HTTP 200 returns exactly three distinct kind and ID pairs.",
+        "HTTP 422 returns REQUIRED at components[1].id.",
+        "It is empty. Neither the drive nor the display was written separately."
       ],
-      "expected": "All step-level criteria must be met. Final check: All classes recognized and no malformed item accepted",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "A single bad item must prevent a partial update and identify index 1 by field name.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "Medium"
     },
     {
       "id": "ZF-003",
       "project": "zf",
       "group": "Z1",
-      "title": "Duplicate configuration identifier",
+      "title": "Duplicate configuration ID and HTTP 409",
       "type": "Negative",
-      "objective": "Validate: Duplicate configuration identifier. Compare each observed result with the specified criterion.",
-      "pre": "Uniqueness rule defined in mock contract; one record already exists.",
-      "fixture": "CFG-101 submitted twice",
+      "objective": "Detect a duplicate key without overwriting the original configuration.",
+      "pre": "Seed one CFG-101 for OEM-A named City 01 at revision 1. The ID is unique across this mock store.",
+      "fixture": "POST /mock/configurations · same id CFG-101 · proposed name City copy",
       "steps": [
-        "Record initial row count and identifier",
-        "Submit duplicate identifier",
-        "Requery records"
+        "Read CFG-101 before the retry.",
+        "Submit the second record with the same ID.",
+        "Count matching rows and reload the original."
       ],
       "oracles": [
-        "Exactly one matching record exists",
-        "Request rejected under example uniqueness rule",
-        "Original record unchanged and no duplicate persisted"
+        "Name City 01 and revision 1 are present.",
+        "HTTP 409 returns DUPLICATE_ID and the conflicting ID CFG-101.",
+        "COUNT(*) is 1. Name and revision remain City 01 and 1."
       ],
-      "expected": "All step-level criteria must be met. Final check: Original record unchanged and no duplicate persisted",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "A conflict response alone is insufficient if the retry changes any saved field.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
@@ -242,44 +242,44 @@
       "group": "Z4",
       "title": "EOL component association",
       "type": "Integration",
-      "objective": "Validate: EOL component association. Compare each observed result with the specified criterion.",
-      "pre": "Synthetic production and configuration records available.",
-      "fixture": "BIKE-01, CFG-101, DRIVE-01",
+      "objective": "Verify that end-of-line registration links only the scanned drive to the correct bicycle.",
+      "pre": "Approved CFG-101 is available. BIKE-01 has no parts. BIKE-09 already owns DRIVE-09.",
+      "fixture": "Station EOL-2 · scan BIKE-01, CFG-101, DRIVE-01 · control BIKE-09",
       "steps": [
-        "Associate compatible component set to production record",
-        "Retrieve production record via mock API",
-        "Compare production and persisted association"
+        "Scan the bicycle and configuration.",
+        "Scan DRIVE-01 and confirm once.",
+        "Reopen both records from the service view."
       ],
       "oracles": [
-        "Association references existing records",
-        "Returned component identifiers match expected set",
-        "No missing or extra component reference"
+        "The station summary shows BIKE-01 and CFG-101 with zero components.",
+        "The saved relation is BIKE-01 / CFG-101 / DRIVE-01.",
+        "BIKE-01 has only DRIVE-01. BIKE-09 still has only DRIVE-09."
       ],
-      "expected": "All step-level criteria must be met. Final check: No missing or extra component reference",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Both lookups must return one drive each, with no cross-link.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
       "id": "ZF-005",
       "project": "zf",
       "group": "Z3",
-      "title": "Release metadata validation",
+      "title": "Release version and drive identity",
       "type": "API",
-      "objective": "Validate: Release metadata validation. Compare each observed result with the specified criterion.",
-      "pre": "Example release metadata contract available.",
-      "fixture": "REL-01, version 1.2.0, DRIVE-01",
+      "objective": "Reject release metadata that points to the wrong drive even when the version matches.",
+      "pre": "The release list contains REL-01 for DRIVE-01. The client matches the release and component IDs before rendering.",
+      "fixture": "GET /mock/releases/REL-01 · version \"1.2.0\" · status APPROVED · control DRIVE-02",
       "steps": [
-        "Retrieve release metadata",
-        "Validate version and component reference",
-        "Check lifecycle state"
+        "Read the matching release.",
+        "Substitute DRIVE-02 in the response without changing the version.",
+        "Restore DRIVE-01 but return version as the number 1.2."
       ],
       "oracles": [
-        "Expected record returned",
-        "Version and referenced component match fixture",
-        "State is in synthetic allowed set and consistent across layers"
+        "HTTP 200 contains REL-01, DRIVE-01, the string 1.2.0 and APPROVED.",
+        "The componentId mismatch blocks the release card.",
+        "The version check rejects the number before display."
       ],
-      "expected": "All step-level criteria must be met. Final check: State is in synthetic allowed set and consistent across layers",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Only the matching component and exact three-part version string may populate the approved release card.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "Medium"
     },
     {
@@ -288,21 +288,21 @@
       "group": "Z1",
       "title": "Model-specific configuration isolation",
       "type": "Integration",
-      "objective": "Validate: Model-specific configuration isolation. Compare each observed result with the specified criterion.",
-      "pre": "Two synthetic model records under different OEMs.",
-      "fixture": "OEM-A/CITY, OEM-B/MTB",
+      "objective": "Check that changing a model under one OEM leaves the other OEM untouched.",
+      "pre": "Create two drafts with the same display name, each at revision 1. Select the owner explicitly in the form.",
+      "fixture": "OEM-A / CITY / CFG-106 and OEM-B / MTB / CFG-206 · name Base",
       "steps": [
-        "Create a configuration for each model",
-        "Filter by OEM-A and CITY",
-        "Inspect OEM-B record"
+        "Rename CFG-106 to Urban.",
+        "Switch to OEM-B and reopen CFG-206.",
+        "Clear the owner filter and sort by identifier."
       ],
       "oracles": [
-        "Each record gets its own identifier",
-        "Only matching records returned",
-        "No change from OEM-A configuration"
+        "The CITY row reads Urban, revision 2.",
+        "The MTB row still reads Base, revision 1.",
+        "Two rows remain, CFG-106 Urban followed by CFG-206 Base."
       ],
-      "expected": "All step-level criteria must be met. Final check: No change from OEM-A configuration",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Only CFG-106 changes, even though both records started with the same name.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
@@ -311,21 +311,21 @@
       "group": "Z1",
       "title": "Configuration approval transition",
       "type": "Functional",
-      "objective": "Validate: Configuration approval transition. Compare each observed result with the specified criterion.",
-      "pre": "Mock lifecycle defines draft to approved transition; authorized actor available.",
-      "fixture": "CFG-102, draft, approved",
+      "objective": "Check that a repeated approval produces one lifecycle event.",
+      "pre": "CFG-102 is a complete draft at revision 4 with an empty approval history. Use the local reviewer role.",
+      "fixture": "CFG-102 · DRAFT → APPROVED · reviewer QA-7 · event time 10:15 UTC",
       "steps": [
-        "Read initial configuration",
-        "Submit approval using authorized mock role",
-        "Reload UI and API record"
+        "Open the draft as QA-7.",
+        "Approve once and reload.",
+        "Return to the list and reopen the same record."
       ],
       "oracles": [
-        "Draft state shown consistently",
-        "Allowed transition recorded",
-        "Approved state matches persisted state"
+        "Approve is enabled and no approval time is shown.",
+        "State is APPROVED at revision 5, with QA-7 and 10:15 UTC in history.",
+        "Approve is disabled and the history contains one approval."
       ],
-      "expected": "All step-level criteria must be met. Final check: Approved state matches persisted state",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The persisted state, revision and single event must describe the same transition.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "Medium"
     },
     {
@@ -334,21 +334,21 @@
       "group": "Z2",
       "title": "Drive category enumeration",
       "type": "Negative",
-      "objective": "Validate: Drive category enumeration. Compare each observed result with the specified criterion.",
-      "pre": "Example schema declares supported categories.",
-      "fixture": "CITY, MTB, INVALID",
+      "objective": "Reject an unknown drive category without resetting the previous selection.",
+      "pre": "The draft editor allows only CITY and MTB. The mock stores the literal enum, not its position in the menu.",
+      "fixture": "CFG-108 · CITY → MTB → CARGO_X",
       "steps": [
-        "Submit valid CITY category",
-        "Submit INVALID category",
-        "Read stored configuration"
+        "Save CITY and reopen.",
+        "Change to MTB and reload.",
+        "Submit CARGO_X through the mock client."
       ],
       "oracles": [
-        "Accepted according to fixture",
-        "Validation error returned",
-        "Previously valid category remains unchanged"
+        "The API returns category CITY.",
+        "Both form and API now show MTB.",
+        "HTTP 422 points to category. A fresh GET still returns MTB."
       ],
-      "expected": "All step-level criteria must be met. Final check: Previously valid category remains unchanged",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "An invalid value cannot silently select CITY or clear the saved MTB category.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
@@ -357,21 +357,21 @@
       "group": "Z2",
       "title": "Motor parameter boundary validation",
       "type": "Boundary",
-      "objective": "Validate: Motor parameter boundary validation. Compare each observed result with the specified criterion.",
-      "pre": "Mock data schema has a synthetic allowed range; no live controller involved.",
-      "fixture": "Example parameter 0–100 units; -1, 0, 100, 101",
+      "objective": "Test both inclusive boundaries of an integer adjustment in the mock editor.",
+      "pre": "Use a disconnected parameter editor with a saved value of 50. The synthetic scale runs from 0 to 100. No device writes are involved.",
+      "fixture": "CFG-109 · assistIndex · submit −1, 0, 100, 101 in order",
       "steps": [
-        "Submit lower and upper inclusive limits",
-        "Submit values outside both limits",
-        "Inspect persisted value"
+        "Save −1, then reload.",
+        "Save 0 and then 100, reading back after each save.",
+        "Submit 101 and reload."
       ],
       "oracles": [
-        "Both accepted in mock contract",
-        "Both rejected with validation detail",
-        "No invalid parameter stored"
+        "A range error identifies assistIndex and 50 remains saved.",
+        "Both requests succeed. The reads return 0 and 100 in order.",
+        "A range error appears and the last read still returns 100."
       ],
-      "expected": "All step-level criteria must be met. Final check: No invalid parameter stored",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The four readbacks must be 50, 0, 100, 100. A rejected input must not be clamped and stored.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "Medium"
     },
     {
@@ -380,21 +380,21 @@
       "group": "Z2",
       "title": "Battery lower and upper limit consistency",
       "type": "Negative",
-      "objective": "Validate: Battery lower and upper limit consistency. Compare each observed result with the specified criterion.",
-      "pre": "Synthetic configuration rule requires lower limit below upper limit.",
-      "fixture": "20/80%, 90/10% (illustrative)",
+      "objective": "Check the ordering of two battery thresholds as a pair.",
+      "pre": "Use a local draft with two integer fields. The lower percentage must be strictly below the upper percentage.",
+      "fixture": "CFG-110 · low/high pairs 20/80, 90/10, 50/50",
       "steps": [
-        "Save ordered limits",
-        "Submit reversed limits",
-        "Read back record"
+        "Save 20 and 80.",
+        "Reverse the order with 90 and 10.",
+        "Set both fields to 50 and reload."
       ],
       "oracles": [
-        "Valid pair stored",
-        "Rule violation reported",
-        "Valid pair remains unchanged"
+        "The persisted pair is 20/80.",
+        "The form marks the pair invalid and leaves 20/80 saved.",
+        "Equality is rejected. Neither field is written."
       ],
-      "expected": "All step-level criteria must be met. Final check: Valid pair remains unchanged",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Only 20/80 survives. No mixed pair such as 20/50 may appear.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
@@ -403,21 +403,21 @@
       "group": "Z2",
       "title": "Required component identifier",
       "type": "Negative",
-      "objective": "Validate: Required component identifier. Compare each observed result with the specified criterion.",
-      "pre": "Mock component schema requires non-empty ID.",
-      "fixture": "Missing, null, empty ID",
+      "objective": "Distinguish a missing component ID from a null or blank value.",
+      "pre": "Use the empty component list of CFG-111. An ID must be a non-empty string after trimming.",
+      "fixture": "kind display · id omitted, null, \"   \", then \"HMI-11\"",
       "steps": [
-        "Submit each invalid component payload",
-        "Submit valid component ID",
-        "Query component list"
+        "Submit the display with no id property.",
+        "Repeat with null and three spaces.",
+        "Submit HMI-11 and refresh."
       ],
       "oracles": [
-        "Each rejected under required-field rule",
-        "Valid record accepted",
-        "Only valid item appears"
+        "HTTP 422 identifies id as required.",
+        "Both fail validation. The list still has zero entries.",
+        "HTTP 201 creates exactly one display with id HMI-11."
       ],
-      "expected": "All step-level criteria must be met. Final check: Only valid item appears",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Only the fourth request creates a component. No empty ID appears in the list.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
@@ -426,21 +426,21 @@
       "group": "Z2",
       "title": "Component relationship integrity",
       "type": "Integration",
-      "objective": "Validate: Component relationship integrity. Compare each observed result with the specified criterion.",
-      "pre": "Configuration and supported components exist in synthetic DB.",
-      "fixture": "CFG-103, HMI-01, unknown ID",
+      "objective": "Prevent an orphaned display reference when the replacement ID is unknown.",
+      "pre": "Registry contains HMI-01 only. Draft CFG-103 has one empty display slot.",
+      "fixture": "CFG-103 · existing HMI-01 · absent HMI-99",
       "steps": [
-        "Assign HMI-01",
-        "Attempt association to unknown ID",
-        "Compare API and DB associations"
+        "Assign HMI-01.",
+        "Replace it with HMI-99.",
+        "Read the link list and the registry again."
       ],
       "oracles": [
-        "Relationship persisted",
-        "Invalid reference rejected",
-        "Only valid relationship remains"
+        "One active display link points to HMI-01.",
+        "The mock returns 422 UNKNOWN_COMPONENT for displayId.",
+        "HMI-01 is still active, and no HMI-99 row was created."
       ],
-      "expected": "All step-level criteria must be met. Final check: Only valid relationship remains",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The invalid replacement changes neither the reference nor the component registry.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
@@ -449,21 +449,21 @@
       "group": "Z3",
       "title": "Release version consistency",
       "type": "Integration",
-      "objective": "Validate: Release version consistency. Compare each observed result with the specified criterion.",
-      "pre": "Mock release data accessible in UI and API.",
-      "fixture": "REL-02 version 2.0.1",
+      "objective": "Find stale version labels after switching between release records.",
+      "pre": "Cache REL-01 first. The list and detail pages read from the same mock release store.",
+      "fixture": "REL-01 / DRIVE-01 / 1.2.0 · REL-02 / DRIVE-02 / 2.0.1",
       "steps": [
-        "Open release in UI",
-        "Retrieve release through mock API",
-        "Compare database metadata"
+        "Open REL-01 and return to the list.",
+        "Select REL-02 and inspect GET /mock/releases/REL-02.",
+        "Reload the details and compare with the list."
       ],
       "oracles": [
-        "Version displayed",
-        "Version matches fixture",
-        "Version and component ID consistent"
+        "Version 1.2.0 is associated with DRIVE-01.",
+        "HTTP 200 returns DRIVE-02 with version \"2.0.1\".",
+        "Both views show REL-02, DRIVE-02 and 2.0.1 together."
       ],
-      "expected": "All step-level criteria must be met. Final check: Version and component ID consistent",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Neither the prior drive ID nor version 1.2.0 may carry over to REL-02.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
@@ -472,21 +472,21 @@
       "group": "Z3",
       "title": "Unsupported lifecycle transition",
       "type": "Negative",
-      "objective": "Validate: Unsupported lifecycle transition. Compare each observed result with the specified criterion.",
-      "pre": "Mock rules prohibit approved to draft without authorized workflow.",
-      "fixture": "REL-03, approved",
+      "objective": "Block a direct transition from an approved release back to draft.",
+      "pre": "REL-03 is APPROVED at revision 7. The example state machine allows APPROVED → ARCHIVED only.",
+      "fixture": "REL-03 · target DRAFT · one existing approval event",
       "steps": [
-        "Read current release status",
-        "Attempt disallowed transition",
-        "Requery release"
+        "Read the current release and permitted actions.",
+        "Request DRAFT through the mock state endpoint.",
+        "Read the release and its history again."
       ],
       "oracles": [
-        "Approved state confirmed",
-        "Request rejected under example rule",
-        "State unchanged"
+        "Archive is offered. Return to draft is absent.",
+        "HTTP 409 returns INVALID_TRANSITION.",
+        "State is APPROVED, revision is 7 and there is still one event."
       ],
-      "expected": "All step-level criteria must be met. Final check: State unchanged",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "A refused transition creates no new release version or audit event.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
@@ -495,21 +495,21 @@
       "group": "Z4",
       "title": "Unknown production configuration",
       "type": "Negative",
-      "objective": "Validate: Unknown production configuration. Compare each observed result with the specified criterion.",
-      "pre": "Mock EOL record requires existing configuration reference.",
-      "fixture": "BIKE-02, CFG-UNKNOWN",
+      "objective": "Check recovery after an unknown configuration is scanned at the station.",
+      "pre": "BIKE-02 is unassigned. The mock registry contains approved CFG-101 only.",
+      "fixture": "Station EOL-3 · BIKE-02 · first CFG-999, then CFG-101",
       "steps": [
-        "Capture baseline EOL records",
-        "Submit production record with unknown configuration",
-        "Check stored production records"
+        "Scan CFG-999 for BIKE-02.",
+        "Refresh the production record.",
+        "Rescan CFG-101 and confirm."
       ],
       "oracles": [
-        "Baseline count available",
-        "Referential error returned",
-        "No invalid association created"
+        "The station identifies CFG-999 as unknown and blocks confirmation.",
+        "The configuration field is empty and the transaction count is 0.",
+        "One transaction links BIKE-02 to CFG-101."
       ],
-      "expected": "All step-level criteria must be met. Final check: No invalid association created",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The corrected scan succeeds on the same bicycle without retaining the failed ID.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
@@ -518,67 +518,67 @@
       "group": "Z4",
       "title": "Component replacement history",
       "type": "Integration",
-      "objective": "Validate: Component replacement history. Compare each observed result with the specified criterion.",
-      "pre": "Mock service record and supported replacement exist.",
-      "fixture": "BIKE-03, DRIVE-01 → DRIVE-02",
+      "objective": "Preserve service history when replacing a drive in a mock service record.",
+      "pre": "BIKE-03 has one open assignment to DRIVE-01. DRIVE-02 exists and is unassigned.",
+      "fixture": "Job JOB-16 · replacement time 2026-03-02 09:30 UTC · half-open validity intervals",
       "steps": [
-        "Read current component association",
-        "Submit supported replacement in mock workflow",
-        "Retrieve current and history data"
+        "Read the current drive at 09:29 UTC.",
+        "Record the replacement at 09:30 UTC.",
+        "Read the active assignment and full history at 09:31."
       ],
       "oracles": [
-        "DRIVE-01 recorded",
-        "New association recorded",
-        "DRIVE-02 current; prior association traceable according to fixture"
+        "Only DRIVE-01 is active.",
+        "The old interval ends at 09:30 and the new interval starts at 09:30.",
+        "Only DRIVE-02 is active. Both rows are present in history."
       ],
-      "expected": "All step-level criteria must be met. Final check: DRIVE-02 current; prior association traceable according to fixture",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The intervals meet without overlap. At exactly 09:30 the active drive is DRIVE-02.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
       "id": "ZF-017",
       "project": "zf",
       "group": "Z5",
-      "title": "HTTP error contract",
+      "title": "Configuration lookup with HTTP 200, 400 and 404",
       "type": "API",
-      "objective": "Validate: HTTP error contract. Compare each observed result with the specified criterion.",
-      "pre": "Mock API defines success, malformed request and missing record responses.",
-      "fixture": "Valid ID, invalid input, missing ID",
+      "objective": "Separate malformed identifiers from well-formed IDs that have no matching record.",
+      "pre": "Seed CFG-101 only. This mock accepts CFG- followed by exactly three digits. Each read replaces the detail panel.",
+      "fixture": "GET /mock/configurations/{id} · CFG-101, CFG-X, CFG-999",
       "steps": [
-        "Call valid example endpoint",
-        "Send malformed input",
-        "Request missing record"
+        "Request CFG-101.",
+        "Request CFG-X.",
+        "Request CFG-999."
       ],
       "oracles": [
-        "Declared success status and schema returned",
-        "Declared client error and error schema returned",
-        "Declared not-found response; no unrelated data"
+        "HTTP 200 returns the City 01 record for OEM-A.",
+        "HTTP 400 returns INVALID_ID with field id. Clear the previous detail view.",
+        "HTTP 404 returns NOT_FOUND for CFG-999 with no configuration data."
       ],
-      "expected": "All step-level criteria must be met. Final check: Declared not-found response; no unrelated data",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Only the 200 response may show City 01. The other responses must distinguish input correction from an empty lookup.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "Medium"
     },
     {
       "id": "ZF-018",
       "project": "zf",
       "group": "Z5",
-      "title": "JSON null and type validation",
+      "title": "Null IDs and numeric strings in battery data",
       "type": "API",
-      "objective": "Validate: JSON null and type validation. Compare each observed result with the specified criterion.",
-      "pre": "Example JSON schema defines mandatory string ID and numeric field.",
-      "fixture": "Null ID; numeric field as string",
+      "objective": "Verify strict JSON types and nested validation paths before a component is saved.",
+      "pre": "Reset the component store before each request. The mock expects an ID string and integer capacityWh.",
+      "fixture": "POST /mock/components · BAT-18 · battery.capacityWh = 500 · change one field per request",
       "steps": [
-        "Validate correct fixture",
-        "Validate null required ID",
-        "Validate string instead of numeric field"
+        "Submit id BAT-18 and numeric capacity 500.",
+        "Replace id with null while keeping 500 numeric.",
+        "Restore BAT-18 and send \"500\" as a string."
       ],
       "oracles": [
-        "Schema validation succeeds",
-        "Schema validation fails",
-        "Schema validation fails with relevant field path"
+        "HTTP 201 echoes BAT-18 and the number 500.",
+        "HTTP 422 returns REQUIRED at id. No component is saved.",
+        "HTTP 422 returns TYPE_INTEGER at battery.capacityWh. No row is inserted."
       ],
-      "expected": "All step-level criteria must be met. Final check: Schema validation fails with relevant field path",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The mock accepts the integer only. The error path must identify the changed field in each negative run.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "Medium"
     },
     {
@@ -587,44 +587,44 @@
       "group": "Z5",
       "title": "Search and special-character handling",
       "type": "Negative",
-      "objective": "Validate: Search and special-character handling. Compare each observed result with the specified criterion.",
-      "pre": "Mock catalogue contains known names; search rule defined.",
-      "fixture": "City A, literal quote, empty query",
+      "objective": "Verify that a literal apostrophe is preserved in configuration search.",
+      "pre": "Seed three records. The test search uses a case-insensitive literal substring and an empty query returns all rows.",
+      "fixture": "CFG-191 City A · CFG-192 Rider's City · CFG-193 Trail",
       "steps": [
-        "Search exact known name",
-        "Search literal special character",
-        "Clear query"
+        "Search for city a.",
+        "Replace the query with Rider's.",
+        "Clear the search."
       ],
       "oracles": [
-        "Expected matching record returned",
-        "Handled according to documented mock rule, no unhandled error",
-        "Expected unfiltered records displayed"
+        "Only CFG-191 matches.",
+        "Only CFG-192 matches and the apostrophe remains in the displayed name.",
+        "CFG-191, CFG-192 and CFG-193 each appear once."
       ],
-      "expected": "All step-level criteria must be met. Final check: Expected unfiltered records displayed",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Result counts are 1 → 1 → 3 without dropping punctuation or duplicating a record.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
       "id": "ZF-020",
       "project": "zf",
       "group": "Z5",
-      "title": "UI/API/database persistence consistency",
+      "title": "Name change across UI, REST and SQL",
       "type": "Integration",
-      "objective": "Validate: UI/API/database persistence consistency. Compare each observed result with the specified criterion.",
-      "pre": "Synthetic writable configuration and read-only DB verification available.",
-      "fixture": "CFG-104, changed display name",
+      "objective": "Trace one name edit from a form through REST to a read-only database check.",
+      "pre": "Seed draft CFG-104 for OEM-A at revision 3 with name City Blue. Keep the edit and verification sessions separate.",
+      "fixture": "PATCH /mock/configurations/CFG-104 · name City Green · expected revision 4",
       "steps": [
-        "Edit name through mock UI",
-        "Retrieve same ID from API",
-        "Query synthetic DB record and reload UI"
+        "Save City Green in the form and inspect the response.",
+        "Run SELECT name, revision, oem_id FROM configurations WHERE id = 'CFG-104' in the mock database.",
+        "Open the form in a fresh session and compare the GET response."
       ],
       "oracles": [
-        "Update acknowledged",
-        "New name returned",
-        "Name agrees in all layers; unrelated fields unchanged"
+        "HTTP 200 returns CFG-104, City Green and numeric revision 4.",
+        "Exactly one row contains City Green, 4, OEM-A.",
+        "Both show City Green. A stale City Blue read at revision 3 must be flagged."
       ],
-      "expected": "All step-level criteria must be met. Final check: Name agrees in all layers; unrelated fields unchanged",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "All three views must agree on revision 4. A successful PATCH alone does not establish persistence.",
+      "scope": "Reconstructed workflow. The records, database tables, API paths and business rules were created for this portfolio.",
       "priority": "High"
     },
     {
@@ -1047,67 +1047,67 @@
       "group": "S1",
       "title": "ANT+ sensor discovery",
       "type": "Integration",
-      "objective": "Validate: ANT+ sensor discovery. Compare each observed result with the specified criterion.",
-      "pre": "Physical ROX or approved receiver, compatible simulator and profile.",
-      "fixture": "Synthetic sensor ID and profile",
+      "objective": "Pair the selected sensor when two ANT+ sources advertise the same profile.",
+      "pre": "Clear saved sensors. Start a simulator with two independent heart rate streams.",
+      "fixture": "Source 4101 at 108 bpm · source 4102 at 142 bpm · one update per second",
       "steps": [
-        "Start compatible simulated sensor broadcast",
-        "Search and select on receiver",
-        "Observe initial received data"
+        "Scan for five seconds.",
+        "Pair 4102 and open the data page.",
+        "Raise 4101 to 155 bpm for three seconds."
       ],
       "oracles": [
-        "Sensor available for discovery",
-        "Expected compatible sensor recognized",
-        "Supported sensor field displayed per profile"
+        "Both IDs appear once under heart rate.",
+        "The paired ID is 4102 and the field reads 142 bpm within two updates.",
+        "The selected stream stays at 142 bpm."
       ],
-      "expected": "All step-level criteria must be met. Final check: Supported sensor field displayed per profile",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Only 4102 may drive the field after pairing.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "High"
     },
     {
       "id": "SIG-002",
       "project": "sigma",
       "group": "S1",
-      "title": "Cadence signal validation",
+      "title": "Cadence from crank revolutions",
       "type": "Functional",
-      "objective": "Validate: Cadence signal validation. Compare each observed result with the specified criterion.",
-      "pre": "Supported cadence simulation and physical receiver.",
-      "fixture": "85 RPM illustrative reference",
+      "objective": "Verify cadence conversion and the inclusive tolerance of the display comparator.",
+      "pre": "Use an unsmoothed simulated crank stream. Ignore the first sample after pairing and compare complete time windows.",
+      "fixture": "Sensor 4202 · 17 revolutions in 12 s · 17 × 60 / 12 = 85 rpm · tolerance ±1 rpm",
       "steps": [
-        "Connect compatible simulated cadence sensor",
-        "Set stable example cadence to 85 RPM",
-        "Compare displayed cadence after stabilization"
+        "Record counter values 100 and 117 twelve seconds apart.",
+        "Compare the displayed value with the reference.",
+        "Feed 86 and 87 rpm to the comparison tool as controls."
       ],
       "oracles": [
-        "Sensor connected",
-        "Reference input stable",
-        "Difference within applicable tolerance; no actual measurement claimed"
+        "The delta is 17 and the reference is 85 rpm.",
+        "Only values from 84 through 86 rpm qualify.",
+        "The tool accepts 86 and flags 87 as a 2 rpm difference."
       ],
-      "expected": "All step-level criteria must be met. Final check: Difference within applicable tolerance; no actual measurement claimed",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The comparator must accept the boundary and detect the first whole rpm beyond it.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "Medium"
     },
     {
       "id": "SIG-003",
       "project": "sigma",
       "group": "S2",
-      "title": "BLE discovery and reconnection",
+      "title": "Reconnect to the correct BLE device",
       "type": "Negative",
-      "objective": "Validate: BLE discovery and reconnection. Compare each observed result with the specified criterion.",
-      "pre": "Compatible BLE peripheral and receiver; controlled loss available.",
-      "fixture": "Known peripheral identity",
+      "objective": "Recover the original BLE source when a second device has the same display name.",
+      "pre": "Save peripheral P-03. Both replay sources advertise RideTag. Pause automatic switching to other identities.",
+      "fixture": "P-03 at 76% · P-33 at 23% · link down for 8 s · recovery limit 5 s",
       "steps": [
-        "Discover and connect to peripheral",
-        "Introduce controlled link interruption",
-        "Restore availability and reconnect"
+        "Connect to P-03.",
+        "Drop P-03 while P-33 remains visible.",
+        "Restore P-03 with a fresh 74% sample."
       ],
       "oracles": [
-        "Expected identity connected",
-        "Loss indicated as specified",
-        "Data resumes according to expected recovery rule"
+        "The battery field reads 76%.",
+        "The link is marked disconnected and 23% never appears.",
+        "P-03 reconnects within 5 s and reports 74%."
       ],
-      "expected": "All step-level criteria must be met. Final check: Data resumes according to expected recovery rule",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Only one saved P-03 entry remains. Data from P-33 fails the check.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "High"
     },
     {
@@ -1116,44 +1116,44 @@
       "group": "S5",
       "title": "Firmware post-update regression",
       "type": "Regression",
-      "objective": "Validate: Firmware post-update regression. Compare each observed result with the specified criterion.",
-      "pre": "Approved physical device and test firmware versions.",
-      "fixture": "Approved version A and B; baseline test checklist",
+      "objective": "Detect a lost sensor binding or changed unit after a simulated firmware migration.",
+      "pre": "Use two independent simulator snapshots with the same settings store. Build labels are illustrative.",
+      "fixture": "Build FW-A → FW-B · profile Road · speed sensor 4404 · circumference 2,100 mm · metric units",
       "steps": [
-        "Record baseline functions and install B as authorized",
-        "Verify boot and reported version",
-        "Repeat navigation and sensor checks"
+        "Save the profile on FW-A and replay four revolutions per second.",
+        "Load the migrated settings on FW-B and restart.",
+        "Replay the same motion for five seconds."
       ],
       "oracles": [
-        "Installation completes per procedure",
-        "B reported and device operational",
-        "Selected functions meet their acceptance criteria"
+        "Road displays 30.2 km/h rounded to one decimal.",
+        "Road, 4404, 2,100 mm and km/h persist.",
+        "The stable reading returns to 30.2 km/h with one paired sensor."
       ],
-      "expected": "All step-level criteria must be met. Final check: Selected functions meet their acceptance criteria",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "A unit change, lost binding or altered circumference fails the migration check.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "High"
     },
     {
       "id": "SIG-005",
       "project": "sigma",
       "group": "S4",
-      "title": "GNSS rerouting",
+      "title": "GNSS rerouting after consecutive deviations",
       "type": "Functional",
-      "objective": "Validate: GNSS rerouting. Compare each observed result with the specified criterion.",
-      "pre": "Approved safe field route or suitable replay environment; map available.",
-      "fixture": "Synthetic route with planned deviation",
+      "objective": "Avoid repeated rerouting on a brief position glitch while accepting a sustained deviation.",
+      "pre": "Replay one fix per second on a local map. Reroute after three consecutive fixes more than 30 m from the route.",
+      "fixture": "Plan A–B–C · alternate D–E–C · cross-track distances 8, 36, 9, 35, 40, 43 m",
       "steps": [
-        "Load route and obtain valid positioning",
-        "Follow safe planned deviation or replay",
-        "Observe revised route"
+        "Replay the first three fixes.",
+        "Replay fixes four through six near D.",
+        "Inspect the updated route."
       ],
       "oracles": [
-        "Initial guidance available",
-        "Deviation recognized under specified conditions",
-        "Updated guidance consistent with available road network and destination"
+        "The 36 m outlier does not replace A–B–C.",
+        "The third consecutive breach starts one recalculation at fix six.",
+        "The active path is D–E–C and the next point is E."
       ],
-      "expected": "All step-level criteria must be met. Final check: Updated guidance consistent with available road network and destination",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "One transient deviation produces zero reroutes. The sustained deviation produces exactly one and retains C.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "Medium"
     },
     {
@@ -1162,21 +1162,21 @@
       "group": "S1",
       "title": "Speed sensor reference validation",
       "type": "Functional",
-      "objective": "Validate: Speed sensor reference validation. Compare each observed result with the specified criterion.",
-      "pre": "Compatible ANT+ simulator/profile and wheel-circumference setting.",
-      "fixture": "20 and 30 km/h reference using correct profile inputs",
+      "objective": "Check conversion from wheel events to road speed at two stable rates.",
+      "pre": "Set a simulated 2,000 mm circumference and disable smoothing. Counters do not wrap during the run.",
+      "fixture": "Window 18 s · wheel deltas 50 and 75 · speed = delta × 2 m × 3.6 / 18 s",
       "steps": [
-        "Set reference profile input for first speed",
-        "Observe device speed after stabilization",
-        "Change to second speed and compare"
+        "Replay cumulative counts 200 and 250 separated by 18 s.",
+        "Advance to 325 after another 18 s.",
+        "Inspect distance since the first count."
       ],
       "oracles": [
-        "Simulator reference established",
-        "Display agrees within applicable tolerance",
-        "New value updates and meets tolerance"
+        "The first window covers 100 m and reads 20.0 km/h ±0.1.",
+        "The new window covers 150 m and reads 30.0 km/h ±0.1.",
+        "The total is 250 m, reported as 0.25 km."
       ],
-      "expected": "All step-level criteria must be met. Final check: New value updates and meets tolerance",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "A cumulative average of 25 km/h in the second window is a failure.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "Medium"
     },
     {
@@ -1185,44 +1185,44 @@
       "group": "S1",
       "title": "Heart rate reference validation",
       "type": "Functional",
-      "objective": "Validate: Heart rate reference validation. Compare each observed result with the specified criterion.",
-      "pre": "Compatible simulated heart-rate profile and receiver.",
-      "fixture": "100 and 145 BPM synthetic values",
+      "objective": "Check that a step change in heart rate replaces the old value without averaging.",
+      "pre": "Pair only source HR-07. Set the page to instantaneous bpm and use a 1 Hz input.",
+      "fixture": "Five frames at 100 bpm, five at 145 bpm, then five at 100 bpm",
       "steps": [
-        "Connect simulated HR sensor",
-        "Transmit first stable reference",
-        "Change to second reference"
+        "Replay frames 1–5.",
+        "Send frames 6–10.",
+        "Return to 100 bpm at frame 11."
       ],
       "oracles": [
-        "Correct sensor selected",
-        "Display agrees within specified tolerance",
-        "New value appears within applicable update rule"
+        "The stable reading is 100 bpm.",
+        "By frame 7 the display reads 145 bpm.",
+        "By frame 12 the display reads 100 bpm again."
       ],
-      "expected": "All step-level criteria must be met. Final check: New value appears within applicable update rule",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Both changes must appear within two frames, with no residual peak in the current field.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "Medium"
     },
     {
       "id": "SIG-008",
       "project": "sigma",
       "group": "S1",
-      "title": "Power meter reference validation",
+      "title": "Instantaneous and rolling power",
       "type": "Functional",
-      "objective": "Validate: Power meter reference validation. Compare each observed result with the specified criterion.",
-      "pre": "Compatible ANT+ power simulator and receiver.",
-      "fixture": "100 and 180 W synthetic values",
+      "objective": "Separate instantaneous power from a rolling three-sample average.",
+      "pre": "Pair power source P-08. Show current watts and the three-second mean at 1 Hz.",
+      "fixture": "Five one-second readings of 100, 100, 100, 180 and 180 W · round mean to nearest watt",
       "steps": [
-        "Pair simulated power meter",
-        "Transmit stable first power reference",
-        "Change reference and compare"
+        "Send the first three samples.",
+        "Send sample four.",
+        "Send sample five."
       ],
       "oracles": [
-        "Sensor recognized",
-        "Displayed configured field matches relevant averaging mode",
-        "Display tracks expected value within specification"
+        "Current and average both read 100 W.",
+        "Current is 180 W. The average is 127 W from 380 / 3.",
+        "Current remains 180 W and the average becomes 153 W from 460 / 3."
       ],
-      "expected": "All step-level criteria must be met. Final check: Display tracks expected value within specification",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The current field changes immediately while the average follows the last three samples.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "Medium"
     },
     {
@@ -1231,44 +1231,44 @@
       "group": "S1",
       "title": "Multiple sensor association",
       "type": "Integration",
-      "objective": "Validate: Multiple sensor association. Compare each observed result with the specified criterion.",
-      "pre": "Supported simultaneous profiles and unique sensor IDs.",
-      "fixture": "Speed A, cadence B, HR C",
+      "objective": "Detect cross-assignment when three sensor profiles update independently.",
+      "pre": "Use separate speed, crank and heart rate channels. Pin one field to each source.",
+      "fixture": "S-09 at 21 km/h · C-09 at 82 rpm · H-09 at 135 bpm",
       "steps": [
-        "Connect supported sensor set",
-        "Vary one signal while others stable",
-        "Inspect associations"
+        "Pair all three channels.",
+        "Change C-09 to 95 rpm only.",
+        "Raise S-09 to 26 km/h and H-09 to 141 bpm."
       ],
       "oracles": [
-        "Each expected device listed",
-        "Correct field changes only as specified",
-        "No cross-assignment of sensor IDs or fields"
+        "The page shows 21 km/h, 82 rpm and 135 bpm in the matching fields.",
+        "The middle field changes to 95 rpm. The other two stay at 21 and 135.",
+        "The final tuple is 26 km/h, 95 rpm, 141 bpm."
       ],
-      "expected": "All step-level criteria must be met. Final check: No cross-assignment of sensor IDs or fields",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "All three source IDs remain bound to the same fields after independent updates.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "High"
     },
     {
       "id": "SIG-010",
       "project": "sigma",
       "group": "S1",
-      "title": "Sensor data timeout and recovery",
+      "title": "Zero watts or a missing power signal?",
       "type": "Negative",
-      "objective": "Validate: Sensor data timeout and recovery. Compare each observed result with the specified criterion.",
-      "pre": "Compatible simulated sensor, known update/timeout criterion.",
-      "fixture": "Stable reference then controlled broadcast stop",
+      "objective": "Distinguish a valid zero power sample from missing sensor data.",
+      "pre": "Use a virtual clock. Treat power samples as stale at an age of 3 s or more.",
+      "fixture": "Sensor P-10 · t=0 s 165 W · t=1 s 0 W · t=6 s 140 W",
       "steps": [
-        "Confirm stable received signal",
-        "Stop simulated broadcast",
-        "Resume broadcast"
+        "Replay the first two samples.",
+        "Pause transmission. Inspect at t=3.9 and 4.0 s.",
+        "Resume with 140 W at t=6 s."
       ],
       "oracles": [
-        "Valid field displayed",
-        "Unavailable or stale state handled per requirement",
-        "Signal resumes according to recovery requirement"
+        "The live value is 0 W at t=1 s.",
+        "The field changes from live zero to unavailable exactly at t=4.0.",
+        "The unavailable marker clears on the first new frame."
       ],
-      "expected": "All step-level criteria must be met. Final check: Signal resumes according to recovery requirement",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The page must distinguish 0 W, missing data and a fresh 140 W reading.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "High"
     },
     {
@@ -1277,43 +1277,43 @@
       "group": "S2",
       "title": "BLE advertising and identity inspection",
       "type": "Functional",
-      "objective": "Validate: BLE advertising and identity inspection. Compare each observed result with the specified criterion.",
-      "pre": "Authorized BLE test peripheral; nRF Connect or equivalent.",
-      "fixture": "Example advertised name and service UUID from fixture",
+      "objective": "Identify the intended advertising record by service and identity rather than signal strength.",
+      "pre": "Load two synthetic scanner records into a BLE inspection exercise. Both share the name DemoTag.",
+      "fixture": "P-11 with 0x180F at −72 dBm · P-12 with 0x180D at −48 dBm",
       "steps": [
-        "Scan in test utility",
-        "Inspect advertising information",
-        "Compare target identity before connect"
+        "Inspect the unfiltered scan.",
+        "Apply the 0x180F service filter.",
+        "Repeat the scan with signal strengths reversed."
       ],
       "oracles": [
-        "Expected peripheral appears",
-        "Available fields match reference fixture",
-        "Correct test device selected; exact proprietary IDs not assumed"
+        "The list contains two DemoTag identities.",
+        "Only P-11 remains despite its weaker signal.",
+        "P-11 remains the only match."
       ],
-      "expected": "All step-level criteria must be met. Final check: Correct test device selected; exact proprietary IDs not assumed",
-      "scope": "Example nRF Connect inspection; exact historical advertising fields and operations are not confirmed.",
+      "expected": "The filter selects the advertised battery service independently of signal strength.",
+      "scope": "Independent scanner example. The synthetic identities and service data do not describe an actual ROX capture.",
       "priority": "Medium"
     },
     {
       "id": "SIG-012",
       "project": "sigma",
       "group": "S2",
-      "title": "GATT service discovery",
-      "type": "API",
-      "objective": "Validate: GATT service discovery. Compare each observed result with the specified criterion.",
-      "pre": "Independent compatible BLE test peripheral with declared GATT profile.",
-      "fixture": "Example standard Battery Service 0x180F",
+      "title": "GATT battery service discovery",
+      "type": "BLE / GATT",
+      "objective": "Verify the service, characteristic and capability flags used by a BLE battery reader.",
+      "pre": "Connect to a separate simulated GATT server. The example client requires both Read and Notify.",
+      "fixture": "Profile A has service 0x180F and characteristic 0x2A19 with Read and Notify. B is read-only.",
       "steps": [
-        "Connect test utility to peripheral",
-        "Discover services and characteristics",
-        "Compare properties with fixture"
+        "Discover the service on A.",
+        "Inspect the characteristic properties.",
+        "Repeat with B."
       ],
       "oracles": [
-        "Connection established",
-        "Declared service and characteristic exposed",
-        "Read/notify capabilities match declared profile"
+        "The battery level characteristic belongs to service 0x180F.",
+        "Read and Notify are available. The subscription control is enabled.",
+        "Reading remains available and the subscription control is disabled."
       ],
-      "expected": "All step-level criteria must be met. Final check: Read/notify capabilities match declared profile",
+      "expected": "A readable characteristic alone must not enable notifications.",
       "scope": "Independent public-profile BLE example using a separate test peripheral; not claimed as historical ROX GATT operations.",
       "priority": "Medium"
     },
@@ -1323,20 +1323,20 @@
       "group": "S2",
       "title": "GATT battery characteristic read",
       "type": "Functional",
-      "objective": "Validate: GATT battery characteristic read. Compare each observed result with the specified criterion.",
-      "pre": "Independent test peripheral explicitly implements readable Battery Level.",
-      "fixture": "0x2A19, synthetic 76% (0x4C)",
+      "objective": "Check byte decoding and bounds for an independent battery level characteristic.",
+      "pre": "Read one unsigned byte from simulated characteristic 0x2A19. The display accepts 0 through 100 inclusive.",
+      "fixture": "Raw hex 00, 4C, 64, 65 · decimal 0, 76, 100, 101",
       "steps": [
-        "Connect and discover Battery Service",
-        "Read Battery Level",
-        "Decode and compare"
+        "Read 00 then 4C.",
+        "Read 64.",
+        "Return 65 from the simulator."
       ],
       "oracles": [
-        "Expected readable characteristic present",
-        "One-byte value returned as defined by fixture",
-        "76% matches reference; no ROX-specific GATT claim"
+        "The display changes from 0% to 76%.",
+        "The upper boundary displays 100%.",
+        "The value is marked invalid, with no live 101% or clamped 100%."
       ],
-      "expected": "All step-level criteria must be met. Final check: 76% matches reference; no ROX-specific GATT claim",
+      "expected": "Both endpoints and 76% decode exactly. The out-of-range byte cannot appear as a valid reading.",
       "scope": "Independent public-profile BLE example using a separate test peripheral; not claimed as historical ROX GATT operations.",
       "priority": "Medium"
     },
@@ -1346,20 +1346,20 @@
       "group": "S2",
       "title": "GATT notification update",
       "type": "Integration",
-      "objective": "Validate: GATT notification update. Compare each observed result with the specified criterion.",
-      "pre": "Independent test peripheral supports notifications for Battery Level.",
-      "fixture": "Synthetic 76% → 70%",
+      "objective": "Check that a stopped notification subscription no longer updates the battery display.",
+      "pre": "Use a simulated 0x2A19 notification stream and disable polling. Log received events per subscription.",
+      "fixture": "Initial read 0x4C · notification 0x46 · later value 0x44 · 1 s update window",
       "steps": [
-        "Subscribe to declared notification characteristic",
-        "Change synthetic peripheral value",
-        "Decode and compare new value"
+        "Read and subscribe.",
+        "Emit 0x46.",
+        "Unsubscribe and change the device value to 0x44. Then read explicitly."
       ],
       "oracles": [
-        "Subscription enabled",
-        "Expected notification received according to fixture",
-        "70% matches reference, old value not reported as current"
+        "The first displayed value is 76% and one subscription is active.",
+        "One event changes the value to 70% within 1 s.",
+        "No further event arrives. The explicit read returns 68%."
       ],
-      "expected": "All step-level criteria must be met. Final check: 70% matches reference, old value not reported as current",
+      "expected": "The event count stays at one. Only the final manual read reveals 68%.",
       "scope": "Independent public-profile BLE example using a separate test peripheral; not claimed as historical ROX GATT operations.",
       "priority": "High"
     },
@@ -1369,44 +1369,44 @@
       "group": "S3",
       "title": "eBike telemetry display",
       "type": "Integration",
-      "objective": "Validate: eBike telemetry display. Compare each observed result with the specified criterion.",
-      "pre": "Documented compatible eBike system and receiver.",
-      "fixture": "Available SoC, range, assistance state",
+      "objective": "Compare the bike display with a captured telemetry tuple after an assistance change.",
+      "pre": "Replay synchronized snapshots once per second with metric units. Round range to the nearest 0.1 km.",
+      "fixture": "Frame 15A = 76%, 42,350 m, ECO · frame 15B = 75%, 35,020 m, TOUR · half-up rounding",
       "steps": [
-        "Connect supported eBike",
-        "Read available reference values",
-        "Compare corresponding ROX fields"
+        "Show frame 15A.",
+        "Send frame 15B.",
+        "Compare the three fields against the same source frame."
       ],
       "oracles": [
-        "Connection established",
-        "Reference data and units recorded",
-        "Values agree within specified tolerance and rounding"
+        "The page shows 76%, 42.4 km and ECO.",
+        "Within two updates it shows 75%, 35.0 km and TOUR.",
+        "No settled display mixes 42.4 km with TOUR."
       ],
-      "expected": "All step-level criteria must be met. Final check: Values agree within specified tolerance and rounding",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Each visible tuple must come from one snapshot and use the specified range conversion.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "High"
     },
     {
       "id": "SIG-016",
       "project": "sigma",
       "group": "S3",
-      "title": "MAHLE X20 connection regression",
+      "title": "MAHLE X20 connection regression scenario",
       "type": "Regression",
-      "objective": "Validate: MAHLE X20 connection regression. Compare each observed result with the specified criterion.",
-      "pre": "Compatible MAHLE X20 setup and approved relevant ROX firmware.",
-      "fixture": "Expected LEV discovery and connection; public V1.60 note",
+      "objective": "Reproduce an LEV connection regression with an isolated X20-style test double.",
+      "pre": "Use the public release note only as context. The timing budget and test identity are synthetic.",
+      "fixture": "LEV-16 at 63% · unrelated LEV-17 at 91% · scan budget 10 s · reconnect budget 5 s",
       "steps": [
-        "Search for compatible system",
-        "Establish supported connection",
-        "Observe telemetry and reconnect behavior"
+        "Scan and select LEV-16.",
+        "Suspend its stream for 6 s.",
+        "Restore LEV-16 at 62%."
       ],
       "oracles": [
-        "Target discovered as specified",
-        "Connection succeeds under supported combination",
-        "Applicable data and recovery meet acceptance criteria; no historical outcome asserted"
+        "The selected ID appears within 10 s and displays 63%.",
+        "The session loses its live data without switching to LEV-17.",
+        "The same ID returns within 5 s, showing 62%."
       ],
-      "expected": "All step-level criteria must be met. Final check: Applicable data and recovery meet acceptance criteria; no historical outcome asserted",
-      "scope": "Reconstructed regression example from public SIGMA V1.60 release notes and reported integration context; no original execution outcome.",
+      "expected": "A duplicate binding or 91% reading indicates a source selection failure.",
+      "scope": "Independent connection scenario inspired by a public SIGMA release note. Identity, levels and time budgets are invented.",
       "priority": "High"
     },
     {
@@ -1415,21 +1415,21 @@
       "group": "S3",
       "title": "Shimano Di2 data integration",
       "type": "Integration",
-      "objective": "Validate: Shimano Di2 data integration. Compare each observed result with the specified criterion.",
-      "pre": "Documented compatible electronic shifting system and safe stationary setup.",
-      "fixture": "Supported gear position reference",
+      "objective": "Verify gear indexing and prevent an impossible rear gear from reaching the display.",
+      "pre": "Use a simulated 2 × 12 drivetrain. The example adapter emits one-based front and rear positions.",
+      "fixture": "Gear pairs front/rear 1/5 → 2/5 → 2/12 → 2/13",
       "steps": [
-        "Connect supported system",
-        "Observe authorized gear-state changes",
-        "Compare displayed gear information"
+        "Set the front position to 1, then 2, holding the rear at 5.",
+        "Move the rear to 12.",
+        "Inject rear index 13 in the replay."
       ],
       "oracles": [
-        "System recognized",
-        "Reference transitions available",
-        "Supported field agrees with reference"
+        "The display changes from 1/5 to 2/5.",
+        "The display shows 2/12 without wrapping to 1.",
+        "The rear field is unavailable and the valid front position stays at 2."
       ],
-      "expected": "All step-level criteria must be met. Final check: Supported field agrees with reference",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "A rear value outside 1–12 cannot be displayed as a valid gear or wrap around.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "High"
     },
     {
@@ -1438,21 +1438,21 @@
       "group": "S4",
       "title": "GNSS position plausibility",
       "type": "Functional",
-      "objective": "Validate: GNSS position plausibility. Compare each observed result with the specified criterion.",
-      "pre": "Safe field route, valid GNSS conditions and independent reference.",
-      "fixture": "Reference checkpoints; tolerance per specification",
+      "objective": "Verify the horizontal error threshold at two checkpoints and just beyond the limit.",
+      "pre": "Use a local metre grid and align the reference and replay by timestamp. Accept Euclidean error up to 10 m.",
+      "fixture": "A (0,0) → (3,4) · B (100,0) → (106,8) · C (200,0) → (200,11)",
       "steps": [
-        "Acquire position in suitable environment",
-        "Record reference and device positions at checkpoints",
-        "Compare position errors"
+        "Compare checkpoint A.",
+        "Compare checkpoint B.",
+        "Compare the control at C."
       ],
       "oracles": [
-        "Valid fix established",
-        "Comparable coordinates and timestamps collected",
-        "Errors within applicable criterion; no false precision claimed"
+        "The offset is 5 m and is accepted.",
+        "The offset is exactly 10 m and is accepted.",
+        "The offset is 11 m and the control is flagged."
       ],
-      "expected": "All step-level criteria must be met. Final check: Errors within applicable criterion; no false precision claimed",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The comparison must classify 5 m and 10 m as in tolerance and 11 m as outside.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "Medium"
     },
     {
@@ -1461,21 +1461,21 @@
       "group": "S4",
       "title": "Offline map navigation",
       "type": "Functional",
-      "objective": "Validate: Offline map navigation. Compare each observed result with the specified criterion.",
-      "pre": "Required map and route available locally; supported offline mode.",
-      "fixture": "Example stored route",
+      "objective": "Verify that a saved route still provides guidance when its map is available offline.",
+      "pre": "Cache map tile T-19 plus route R-19. Disable network access and clear the online search cache.",
+      "fixture": "R-19 · A–B 700 m · B–C 500 m · right turn at B · D outside T-19",
       "steps": [
-        "Verify map and route downloaded",
-        "Disable network in approved test setup",
-        "Start supported offline guidance"
+        "Cold-start the saved route offline.",
+        "Replay 600 m along A–B.",
+        "Request an uncached map at D, then return to R-19."
       ],
       "oracles": [
-        "Local assets present",
-        "Online services unavailable",
-        "Available offline functions work as specified"
+        "The route opens with 1.2 km remaining.",
+        "Guidance shows a right turn in 100 m and 600 m total remaining.",
+        "D is marked unavailable offline. The saved route still targets C."
       ],
-      "expected": "All step-level criteria must be met. Final check: Available offline functions work as specified",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Cached guidance works without inventing map detail outside the saved area.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "Medium"
     },
     {
@@ -1484,21 +1484,21 @@
       "group": "S4",
       "title": "GPX/FIT data consistency",
       "type": "Integration",
-      "objective": "Validate: GPX/FIT data consistency. Compare each observed result with the specified criterion.",
-      "pre": "Supported file formats and known valid synthetic sample files.",
-      "fixture": "GPX route; FIT activity fixture",
+      "objective": "Keep planned GPX geometry separate from the recorded FIT activity.",
+      "pre": "Import a three-point GPX track, then replay an activity with a detour. The fixture uses UTC without pauses.",
+      "fixture": "GPX P1–P2–P3, 5,000 m planned · FIT 5,120 m, 08:00:00–08:16:00 UTC",
       "steps": [
-        "Import or load supported GPX route",
-        "Record or transfer supported FIT activity",
-        "Compare parsed fields with fixture"
+        "Import the GPX route.",
+        "Open the FIT activity and inspect elapsed time and distance.",
+        "Reopen the original plan."
       ],
       "oracles": [
-        "Expected route points and geometry available",
-        "Expected activity file available",
-        "Supported fields, units and timestamps consistent"
+        "The map shows P1, P2, P3 in order and 5.00 km planned.",
+        "The activity shows 00:16:00 and 5.12 km.",
+        "Its length is still 5.00 km and the recorded difference is 120 m."
       ],
-      "expected": "All step-level criteria must be met. Final check: Supported fields, units and timestamps consistent",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The recorded detour must not overwrite the plan or be lost during conversion.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "High"
     },
     {
@@ -1507,21 +1507,21 @@
       "group": "S5",
       "title": "Firmware restart and reset behavior",
       "type": "Regression",
-      "objective": "Validate: Firmware restart and reset behavior. Compare each observed result with the specified criterion.",
-      "pre": "Approved test unit; backup and reset authorized.",
-      "fixture": "Baseline settings and documented reset defaults",
+      "objective": "Distinguish a restart from a reset of the simulator settings store.",
+      "pre": "Use a disposable device snapshot. Defaults are English, metric units and no pairings.",
+      "fixture": "User settings German, miles, paired HR-21 · default language English",
       "steps": [
-        "Restart device",
-        "Perform authorized factory reset",
-        "Check setup and core functionality"
+        "Save the three user settings.",
+        "Restart the simulator without clearing storage.",
+        "Apply the reset action to the disposable snapshot and reopen setup."
       ],
       "oracles": [
-        "Expected persistent settings retained",
-        "Reset completes and documented defaults restored",
-        "Device returns to supported setup state"
+        "The profile reads German, miles and HR-21.",
+        "All three settings persist.",
+        "English and metric are restored. The paired list is empty."
       ],
-      "expected": "All step-level criteria must be met. Final check: Device returns to supported setup state",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "Only the simulated reset can remove the binding and restore defaults.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "High"
     },
     {
@@ -1530,21 +1530,21 @@
       "group": "S5",
       "title": "Wi-Fi connectivity and synchronization",
       "type": "Integration",
-      "objective": "Validate: Wi-Fi connectivity and synchronization. Compare each observed result with the specified criterion.",
-      "pre": "Authorized test network; supported Wi-Fi function.",
-      "fixture": "Known test network and sync item",
+      "objective": "Prevent a duplicated upload when Wi-Fi drops before acknowledgement.",
+      "pre": "Queue one synthetic activity on a mock sync server that deduplicates by item ID.",
+      "fixture": "ACT-22 · 48 KiB · Wi-Fi LAB-22 · connection lost after server commit",
       "steps": [
-        "Connect device to test network",
-        "Perform supported Wi-Fi transfer/sync",
-        "Disconnect and restore network"
+        "Connect to LAB-22 and start sync.",
+        "Drop the reply after the server saves the upload.",
+        "Reconnect and retry with the same ID."
       ],
       "oracles": [
-        "Expected network state established",
-        "Expected data transfer completes",
-        "Recovery behavior follows specification"
+        "The queue contains one pending item with ID ACT-22.",
+        "The client shows pending retry while the server holds one complete item.",
+        "The queue clears after acknowledgement and the server still has one 48 KiB item."
       ],
-      "expected": "All step-level criteria must be met. Final check: Recovery behavior follows specification",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "A lost acknowledgement cannot create a second activity or leave a permanent retry.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "High"
     },
     {
@@ -1553,23 +1553,21 @@
       "group": "S6",
       "title": "SIGMA RIDE activity synchronization",
       "type": "Integration",
-      "objective": "Check that importing the same activity twice preserves distance and elapsed time without creating a duplicate.",
-      "pre": "Use an authorized test account with no matching activity and a compatible device or fixture. The example assumes metric units, two distance decimals and elapsed time in seconds.",
-      "fixture": "Synthetic contract only · SYNC-023 · 12,500 m · 2,250 s elapsed · one completed activity. These are portfolio assumptions, not vendor requirements.",
+      "objective": "Verify that a second sync of the same completed ride preserves distance and elapsed time.",
+      "pre": "Pair source BIKE-23 with an empty test account. Use metric units and two distance decimals. The mock matches by activity ID.",
+      "fixture": "SYNC-023 · 12,500 m · 2,250 s elapsed · one completed activity · position history unchanged",
       "steps": [
-        "Pair the source with the test account and verify the initial activity count.",
-        "Synchronize SYNC-023 and wait for completion.",
-        "Compare distance and elapsed time with the source.",
-        "Repeat synchronization without editing the activity. Refresh the activity list."
+        "Count SYNC-023 in the destination account.",
+        "Synchronize once and open the activity.",
+        "Repeat the sync unchanged and refresh the activity list."
       ],
       "oracles": [
-        "The intended source is connected. No record matches SYNC-023.",
-        "Exactly one record matches the synthetic activity.",
-        "The record shows 12.50 km and 00:37:30 elapsed.",
-        "One matching record remains, with both values unchanged."
+        "There are zero records with this ID.",
+        "One entry shows 12.50 km and 00:37:30 elapsed.",
+        "One matching entry remains, with exactly the same distance and duration."
       ],
-      "expected": "Matching records before, after first sync and after replay must be 0 → 1 → 1. Both imports must preserve 12.50 km and 00:37:30. A duplicate, missing record or changed value fails this example.",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "The record count must follow 0 → 1 → 1. After each sync the ride must still show 12.50 km and 00:37:30.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "High"
     },
     {
@@ -1578,21 +1576,21 @@
       "group": "S6",
       "title": "Physical controls and display response",
       "type": "Functional",
-      "objective": "Validate: Physical controls and display response. Compare each observed result with the specified criterion.",
-      "pre": "Approved physical test unit with normal power state.",
-      "fixture": "Touch, supported buttons and ambient-light variation",
+      "objective": "Check that one physical input produces one page change in a display simulator.",
+      "pre": "Use a three-page HMI fixture with automatic page rotation disabled. Inputs are replayed events.",
+      "fixture": "Page order Map, Ride, Sensors · key press 120 ms · brightness states 30% and 80%",
       "steps": [
-        "Exercise supported touch actions",
-        "Operate documented physical buttons",
-        "Check readability/brightness in controlled light"
+        "Start on Map and replay one Next press.",
+        "Swipe left once.",
+        "Switch the simulated light input from dim to bright."
       ],
       "oracles": [
-        "Expected UI responses observed",
-        "Mapped functions invoked correctly",
-        "Behavior meets device specification; no electrical-level claim"
+        "The screen advances exactly once to Ride.",
+        "Sensors appears without skipping back to Map.",
+        "Brightness changes from 30% to 80% and Sensors stays selected."
       ],
-      "expected": "All step-level criteria must be met. Final check: Behavior meets device specification; no electrical-level claim",
-      "scope": "Reconstructed from self-reported professional activities; exact procedure, values and outcome are not historical evidence.",
+      "expected": "One press and one swipe must advance two pages. A light change must not trigger navigation.",
+      "scope": "Reconstructed scenario. The input data and limits are examples, not manufacturer specifications or measured results.",
       "priority": "Medium"
     },
     {
@@ -1601,21 +1599,21 @@
       "group": "A1",
       "title": "Vehicle telemetry consistency",
       "type": "Integration",
-      "objective": "Validate vehicle telemetry consistency against the declared reference and step-level criteria.",
-      "pre": "Compatible stationary vehicle, approved reference display and connected mobile app.",
-      "fixture": "SoC 76%, assistance level 2, reference speed 0 km/h",
+      "objective": "Catch incorrect unit conversions between drive telemetry and the mobile dashboard.",
+      "pre": "Use a paired vehicle simulator in metric mode with one update per second.",
+      "fixture": "Bike A-01 · battery 76% · assistance 2 · speed 0 then 5 m/s",
       "steps": [
-        "Record reference values",
-        "Read app dashboard",
-        "Compare simultaneous readings"
+        "Send the stationary frame.",
+        "Change only speed to 5 m/s.",
+        "Return to zero and open the detail panel."
       ],
       "oracles": [
-        "Reference values documented; units identified",
-        "Available signals are present with expected units",
-        "Values agree within specified tolerances"
+        "Within two updates the app shows 76%, level 2 and 0.0 km/h.",
+        "The speed becomes 18.0 km/h. The other fields remain unchanged.",
+        "Both dashboard and details show 0.0 km/h."
       ],
-      "expected": "All step-level criteria must be met. Final check: Values agree within specified tolerances",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The speed sequence must be 0.0 → 18.0 → 0.0 km/h with no change of assistance or battery.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
@@ -1624,44 +1622,44 @@
       "group": "A1",
       "title": "Vehicle discovery and pairing",
       "type": "Functional",
-      "objective": "Validate vehicle discovery and pairing against the declared reference and step-level criteria.",
-      "pre": "Supported vehicle available in approved pairing state; phone permissions granted.",
-      "fixture": "Vehicle A and unrelated peripheral B",
+      "objective": "Keep two vehicles with identical names distinct during pairing.",
+      "pre": "Clear pairings and advertise two simulated bicycles named Urban.",
+      "fixture": "A-02 at 81% · B-02 at 37% · both named Urban",
       "steps": [
-        "Scan for vehicles",
-        "Select A and complete approved pairing",
-        "Inspect dashboard identity"
+        "Open discovery.",
+        "Choose B-02 and finish pairing.",
+        "Close discovery, restart and inspect saved bicycles."
       ],
       "oracles": [
-        "Supported vehicle A is discoverable",
-        "App identifies A and establishes connection",
-        "A is selected; B is not associated"
+        "Two entries show distinct device IDs.",
+        "The dashboard shows B-02 and 37%.",
+        "Only B-02 is saved and its first sample reads 37%."
       ],
-      "expected": "All step-level criteria must be met. Final check: A is selected; B is not associated",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "A matching display name must not bind A-02 or merge both devices.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
       "id": "APP-003",
       "project": "zfbike",
       "group": "A1",
-      "title": "Mobile link loss and recovery",
+      "title": "Discard a delayed frame after reconnect",
       "type": "Recovery",
-      "objective": "Validate mobile link loss and recovery against the declared reference and step-level criteria.",
-      "pre": "Vehicle safely stationary; app connected.",
-      "fixture": "Synthetic interruption and restoration",
+      "objective": "Discard a late packet from an earlier mobile connection.",
+      "pre": "Start at session 41. The client invalidates live values after 5 s without a frame.",
+      "fixture": "Bike A-03 · session 41 at 71% · session 42 at 68% · delayed old frame 70%",
       "steps": [
-        "Record connected dashboard",
-        "Interrupt link using approved method",
-        "Restore connection"
+        "Pause session 41 for 6 s.",
+        "Resume as session 42 and send 68%.",
+        "Deliver the queued 70% packet tagged 41."
       ],
       "oracles": [
-        "Fresh vehicle data visible",
-        "Disconnected or stale state indicated per specification",
-        "Fresh readings resume without duplicate vehicle association"
+        "The app marks the 71% reading as stale.",
+        "The app marks 68% as current on the same bike.",
+        "The display remains at 68% with one vehicle binding."
       ],
-      "expected": "All step-level criteria must be met. Final check: Fresh readings resume without duplicate vehicle association",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Only session 42 may update the dashboard after recovery.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
@@ -1670,21 +1668,21 @@
       "group": "A2",
       "title": "Assistance level display",
       "type": "Functional",
-      "objective": "Validate assistance level display against the declared reference and step-level criteria.",
-      "pre": "Supported drive and app with read-only telemetry; safe bench state.",
-      "fixture": "Reference modes 1, 2, 3",
+      "objective": "Detect an off-by-one error in the assistance label mapping.",
+      "pre": "Use a simulated drive with a fixed enumeration. Replay reported states without sending commands to hardware.",
+      "fixture": "Code 1 = Eco · 2 = Tour · 3 = Sport · 0xFF = unavailable",
       "steps": [
-        "Select mode 1 using approved control",
-        "Change to modes 2 and 3",
-        "Compare app labels after each change"
+        "Replay codes 1 and 2.",
+        "Send 3, then 0xFF.",
+        "Restore 1."
       ],
       "oracles": [
-        "Reference reports mode 1",
-        "Each reference mode changes as expected",
-        "Displayed mode agrees with reference"
+        "The labels change from Eco to Tour in order.",
+        "Sport appears, followed by an unavailable indicator.",
+        "Eco appears on the next sample."
       ],
-      "expected": "All step-level criteria must be met. Final check: Displayed mode agrees with reference",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Unknown codes must not retain Sport or default to a valid mode.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -1693,21 +1691,21 @@
       "group": "A2",
       "title": "Android and iOS parity",
       "type": "Compatibility",
-      "objective": "Validate android and iOS parity against the declared reference and step-level criteria.",
-      "pre": "Approved Android and iOS versions; same supported drive; sequential sessions.",
-      "fixture": "Same vehicle and fixed SoC fixture",
+      "objective": "Verify common unit conversions and rounding on Android and iOS.",
+      "pre": "Use two app simulators in the same locale and metric mode. Feed each the identical packet.",
+      "fixture": "Frame 505 · 5,250 m trip · 6.25 m/s · 64% · one decimal for speed",
       "steps": [
-        "Pair Android and record supported signals",
-        "End session and repeat on iOS",
-        "Compare shared functions"
+        "Replay frame 505 on Android.",
+        "Replay it on iOS.",
+        "Open the trip summary on each client."
       ],
       "oracles": [
-        "Expected Android feature set available",
-        "Expected iOS feature set available",
-        "Shared values and units agree; platform exceptions documented"
+        "Values are 5.25 km, 22.5 km/h and 64%.",
+        "The same three quantities appear with the same units.",
+        "Both retain 5.25 km for frame 505."
       ],
-      "expected": "All step-level criteria must be met. Final check: Shared values and units agree; platform exceptions documented",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "A matching number with the wrong unit or a second speed conversion is a failure.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -1716,21 +1714,21 @@
       "group": "A2",
       "title": "Post-update app regression",
       "type": "Regression",
-      "objective": "Validate post-update app regression against the declared reference and step-level criteria.",
-      "pre": "Approved baseline and updated application builds; compatible vehicle.",
-      "fixture": "Baseline and candidate app builds",
+      "objective": "Check that a mobile build upgrade preserves a pairing and one offline ride.",
+      "pre": "Start with a local app store created by build A. Load it in build B once, then reopen B.",
+      "fixture": "Bike A-06 · trip T-06 · 3,400 m · 720 s · metric",
       "steps": [
-        "Record baseline connection and navigation behavior",
-        "Install candidate and reconnect",
-        "Repeat dashboard and route smoke checks"
+        "Read the baseline on A.",
+        "Open the same store using build B without network access.",
+        "Restart B and inspect both lists."
       ],
       "oracles": [
-        "Baseline observations recorded",
-        "Candidate starts and connects per specification",
-        "No unexpected regression against approved baseline"
+        "One vehicle and one ride appear, with 3.40 km and 00:12:00.",
+        "The pairing and ride survive migration with the same units.",
+        "Each still has exactly one entry and T-06 retains its duration."
       ],
-      "expected": "All step-level criteria must be met. Final check: No unexpected regression against approved baseline",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "A second start cannot duplicate the ride or run a destructive migration.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -1739,21 +1737,21 @@
       "group": "F1",
       "title": "Drive-system compatibility",
       "type": "Compatibility",
-      "objective": "Validate drive-system compatibility against the declared reference and step-level criteria.",
-      "pre": "Documented supported drive/app combinations and safe stationary setup.",
-      "fixture": "Brose, Yamaha and TQ variants only if supported",
+      "objective": "Prevent one drive adapter from inheriting another adapter’s capabilities.",
+      "pre": "Load three fictional capability profiles into the companion-app simulator. The names identify test contexts only.",
+      "fixture": "Brose B1 supports battery and mode · Yamaha Y1 battery only · TQ T1 battery and range",
       "steps": [
-        "Select each approved combination",
-        "Connect app sequentially",
-        "Compare available functions with compatibility matrix"
+        "Select B1 with 61% and Eco.",
+        "Switch to Y1 with 47%.",
+        "Switch to T1 with 83% and 51 km."
       ],
       "oracles": [
-        "Model and firmware identities recorded",
-        "Supported connection succeeds for each combination",
-        "Only documented capabilities are expected; deviations recorded"
+        "Battery and mode appear. No range is shown.",
+        "Only 47% is shown. Eco is cleared.",
+        "Battery and range appear without a mode label."
       ],
-      "expected": "All step-level criteria must be met. Final check: Only documented capabilities are expected; deviations recorded",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Each view must contain only the fields declared by the selected mock profile.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -1762,21 +1760,21 @@
       "group": "F1",
       "title": "Brose telemetry mapping",
       "type": "Integration",
-      "objective": "Validate brose telemetry mapping against the declared reference and step-level criteria.",
-      "pre": "Supported Brose drive and compatible display; reference available.",
-      "fixture": "SoC 60%, speed 0, assistance mode fixture",
+      "objective": "Verify the Brose-style adapter maps a stationary frame without treating zero as missing.",
+      "pre": "Use profile B1 with a simulated speed extension. The test decoder maps mode 2 to Tour.",
+      "fixture": "Packet B-02 · battery 60% · speed 0.0 km/h · mode 2",
       "steps": [
-        "Connect to Brose system",
-        "Read battery and assistance data",
-        "Compare with display"
+        "Load B-02.",
+        "Replace speed with null.",
+        "Restore numeric zero."
       ],
       "oracles": [
-        "Correct drive identified",
-        "Supported values delivered to dashboard",
-        "Values and units agree within applicable tolerance"
+        "The dashboard shows 60%, 0.0 km/h and Tour.",
+        "The speed is marked unavailable. Battery and mode remain visible.",
+        "The speed returns to 0.0 km/h on the next frame."
       ],
-      "expected": "All step-level criteria must be met. Final check: Values and units agree within applicable tolerance",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Null and zero must be distinguishable without losing valid neighbouring fields.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
@@ -1785,21 +1783,21 @@
       "group": "F1",
       "title": "Yamaha interface integration",
       "type": "Integration",
-      "objective": "Validate yamaha interface integration against the declared reference and step-level criteria.",
-      "pre": "Approved Yamaha Display C or Interface X configuration as applicable.",
-      "fixture": "Supported Yamaha interface and reference readings",
+      "objective": "Verify conversion of an integer battery value in the Yamaha-style adapter.",
+      "pre": "Configure the Y1 mock to report charge in tenths of one percent. The app displays whole percentages.",
+      "fixture": "Y-03 raw battery 730, 690 and 0 · scale 0.1% per count",
       "steps": [
-        "Identify interface and version",
-        "Pair and open dashboard",
-        "Compare reported range and SoC"
+        "Replay 730.",
+        "Send 690 on the same binding.",
+        "Send zero."
       ],
       "oracles": [
-        "Matches approved compatibility list",
-        "Documented functions available",
-        "Agreement within documented tolerances"
+        "The battery field reads 73%.",
+        "The reading changes to 69%.",
+        "The dashboard reports 0% as a valid empty reading."
       ],
-      "expected": "All step-level criteria must be met. Final check: Agreement within documented tolerances",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The adapter must scale exactly once and keep zero distinct from a missing field.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
@@ -1808,21 +1806,21 @@
       "group": "F1",
       "title": "TQ HPR50 firmware compatibility",
       "type": "Compatibility",
-      "objective": "Validate tQ HPR50 firmware compatibility against the declared reference and step-level criteria.",
-      "pre": "Approved TQ hardware and two supported firmware versions available sequentially.",
-      "fixture": "Version A and B; no arbitrary flashing",
+      "objective": "Check capability discovery after changing a simulated TQ HPR50 firmware profile.",
+      "pre": "Use two offline snapshots of one mock identity. No physical firmware update is performed.",
+      "fixture": "T-04 · build A has battery only · build B adds range · 55% and 31 km",
       "steps": [
-        "Record version A connection behavior",
-        "Repeat using approved version B environment",
-        "Compare outcomes against matrix"
+        "Load snapshot A.",
+        "Load B under the same ID and refresh capabilities.",
+        "Return to snapshot A."
       ],
       "oracles": [
-        "Expected features verified for A",
-        "B recognized with documented feature set",
-        "No unsupported feature assumed; regression discrepancies recorded"
+        "The page shows 55% with no range estimate.",
+        "The page shows 55% and 31 km.",
+        "The range field disappears and 55% remains."
       ],
-      "expected": "All step-level criteria must be met. Final check: No unsupported feature assumed; regression discrepancies recorded",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The range tile follows the active capabilities rather than the last cached build.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -1831,21 +1829,21 @@
       "group": "F2",
       "title": "Supported motor tuning readback",
       "type": "Functional",
-      "objective": "Validate supported motor tuning readback against the declared reference and step-level criteria.",
-      "pre": "Approved tuning-capable configuration; stationary system; permitted parameter range specified.",
-      "fixture": "Synthetic profile P1 to P2, no physical calibration values",
+      "objective": "Read back a supported assistance preset after a simulated reconnect.",
+      "pre": "Use an isolated settings store for a virtual drive. Only preset identifiers are exchanged.",
+      "fixture": "Drive D-05 · baseline P1 · requested P2 · no physical calibration data",
       "steps": [
-        "Read current profile",
-        "Select a permitted profile via approved app function",
-        "Read back and restore baseline"
+        "Read the active preset.",
+        "Save P2 and reconnect to D-05.",
+        "Restore P1 and reopen settings."
       ],
       "oracles": [
-        "Current value displayed correctly",
-        "Change acknowledged according to contract",
-        "New value verified; baseline restored"
+        "The settings page and mock store agree on P1.",
+        "A fresh store read and the screen both show P2.",
+        "The store and screen both return to P1."
       ],
-      "expected": "All step-level criteria must be met. Final check: New value verified; baseline restored",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The edit and the restoration must each survive a new session.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -1854,21 +1852,21 @@
       "group": "F2",
       "title": "Unsupported tuning capability",
       "type": "Negative",
-      "objective": "Validate unsupported tuning capability against the declared reference and step-level criteria.",
-      "pre": "Drive variant without documented tuning support; stationary setup.",
-      "fixture": "Unsupported feature flag in mock fixture",
+      "objective": "Prevent the client from writing a preset to a read-only mock profile.",
+      "pre": "Use a request counter on the local adapter and load its read-only capability flag.",
+      "fixture": "Drive D-06 · preset P1 · canEditPreset false · initial writes 0",
       "steps": [
-        "Connect supported basic telemetry variant",
-        "Inspect tuning screen",
-        "Attempt mock unsupported request"
+        "Open settings.",
+        "Reopen a saved edit screen that previously offered P2.",
+        "Read D-06 again."
       ],
       "oracles": [
-        "Base dashboard available",
-        "Unsupported function hidden or disabled per contract",
-        "No tuning change persisted; appropriate error reported"
+        "The active value P1 is visible and editing is unavailable.",
+        "The capability check prevents submission and the write count stays 0.",
+        "The stored preset is P1."
       ],
-      "expected": "All step-level criteria must be met. Final check: No tuning change persisted; appropriate error reported",
-      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "expected": "No write is allowed from either screen while the profile is read-only.",
+      "scope": "Documentation-inspired example. The values and acceptance rules are new portfolio assumptions.",
       "priority": "High"
     },
     {
@@ -1877,67 +1875,67 @@
       "group": "F2",
       "title": "GPX import and navigation",
       "type": "Functional",
-      "objective": "Validate gPX import and navigation against the declared reference and step-level criteria.",
-      "pre": "Known valid GPX fixture and compatible offline map available.",
-      "fixture": "Three synthetic waypoints on connected roads",
+      "objective": "Check that a GPX import preserves the middle waypoint on a connected map.",
+      "pre": "Load synthetic map M-07 with a 10 m snap radius and a shorter direct edge from A to C.",
+      "fixture": "Three ordered points A, B, C · snap errors 2, 6, 3 m · A–B 850 m · B–C 650 m · A–C 1,100 m",
       "steps": [
-        "Import GPX",
-        "Start supported navigation mode",
-        "Compare displayed path to fixture"
+        "Import the three-point GPX.",
+        "Calculate the route through B.",
+        "Save, reopen and start the route replay."
       ],
       "oracles": [
-        "Track geometry and name loaded",
-        "Route guidance available according to product contract",
-        "Waypoint order preserved within map matching criteria"
+        "All three points snap within 10 m and stay in file order.",
+        "The preview shows 1.50 km via B, not the 1.10 km shortcut.",
+        "The first target is B and the final one is C."
       ],
-      "expected": "All step-level criteria must be met. Final check: Waypoint order preserved within map matching criteria",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Dropping B to minimize distance fails the import even if the destination is correct.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
       "id": "FAN-008",
       "project": "fantic",
       "group": "F2",
-      "title": "Customer connectivity issue retest",
+      "title": "Duplicate listeners after two reconnects",
       "type": "Recovery",
-      "objective": "Validate customer connectivity issue retest against the declared reference and step-level criteria.",
-      "pre": "Synthetic reproduction based on generic reported connection issues; candidate build available.",
-      "fixture": "Supported drive, controlled reconnect sequence",
+      "objective": "Recreate a stale dashboard after a foreground and reconnect cycle.",
+      "pre": "Start a virtual ride and keep the same device identity across a 12 s suspension. Repeat the cycle twice.",
+      "fixture": "Device D-08 · initial 68% · restored values 66% then 64% · one listener permitted",
       "steps": [
-        "Execute baseline reproduction steps",
-        "Repeat sequence on candidate",
-        "Compare against acceptance rule"
+        "Background the app and interrupt its link for 12 s.",
+        "Resume with a new 66% sample.",
+        "Repeat with 64% and send a single distance event of 100 m."
       ],
       "oracles": [
-        "Baseline observations captured without assuming failure",
-        "Observed candidate behavior captured",
-        "Recovery meets documented criteria; unrelated telemetry remains correct"
+        "The disconnected session stops delivering live updates.",
+        "The first fresh dashboard value is 66% with one active listener.",
+        "The display reads 64% and the trip increases by exactly 100 m."
       ],
-      "expected": "All step-level criteria must be met. Final check: Recovery meets documented criteria; unrelated telemetry remains correct",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Two reconnects must not multiply listeners or double-count distance.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
       "id": "FIS-001",
       "project": "fischer",
       "group": "I1",
-      "title": "Battery dashboard data",
+      "title": "Battery warning and recovery thresholds",
       "type": "Functional",
-      "objective": "Validate battery dashboard data against the declared reference and step-level criteria.",
-      "pre": "Compatible connected e-bike and known reference battery reading.",
-      "fixture": "SoC 64% at rest",
+      "objective": "Check when a low battery indicator appears and clears.",
+      "pre": "Replay whole percentages with a low warning at 20% or below. In this example the warning clears at 25%.",
+      "fixture": "Bike F-01 · 64%, 21%, 20%, 23%, 25%",
       "steps": [
-        "Record reference battery value",
-        "Open dashboard",
-        "Compare readings"
+        "Send 64% and then 21%.",
+        "Send 20% followed by 23%.",
+        "Send 25%."
       ],
       "oracles": [
-        "Value and timestamp documented",
-        "Battery data available with correct unit",
-        "Agreement within approved tolerance"
+        "The battery number updates with no warning.",
+        "The warning appears at 20% and stays visible at 23%.",
+        "The warning clears and the exact reading remains visible."
       ],
-      "expected": "All step-level criteria must be met. Final check: Agreement within approved tolerance",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The five warning states must be off, off, on, on, off.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -1946,21 +1944,21 @@
       "group": "I1",
       "title": "Vehicle identity association",
       "type": "Integration",
-      "objective": "Validate vehicle identity association against the declared reference and step-level criteria.",
-      "pre": "Two supported vehicles available sequentially; app reset to known state.",
-      "fixture": "Vehicle A and B with distinct synthetic identifiers",
+      "objective": "Prevent a previous bicycle’s state of charge from appearing on a new dashboard.",
+      "pre": "Save two bindings. Delay the first reading from the second bike by 3 s.",
+      "fixture": "F-21 at 84% · F-22 at 36% · old queued F-21 packet at 83%",
       "steps": [
-        "Pair A",
-        "End session and pair B",
-        "Inspect displayed vehicle data"
+        "Open F-21.",
+        "Select F-22 and deliver the late F-21 packet.",
+        "Deliver F-22 data after 3 s."
       ],
       "oracles": [
-        "Dashboard associated with A",
-        "B identity replaces active selection",
-        "No telemetry from A presented as B"
+        "Its card shows 84%.",
+        "F-22 shows a pending value, never 84% or 83%.",
+        "The first live value is 36%."
       ],
-      "expected": "All step-level criteria must be met. Final check: No telemetry from A presented as B",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Every visible battery value must belong to the selected ID.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
@@ -1969,21 +1967,21 @@
       "group": "I1",
       "title": "BLE connection interruption",
       "type": "Recovery",
-      "objective": "Validate bLE connection interruption against the declared reference and step-level criteria.",
-      "pre": "Stationary compatible drive with stable app session.",
-      "fixture": "Approved link loss and restore sequence",
+      "objective": "Resume a trip after a short BLE outage without adding the whole odometer reading.",
+      "pre": "Use a cumulative distance source. The trip view subtracts the starting odometer.",
+      "fixture": "F-03 · start 12,000 m · before loss 12,400 m · after loss 12,650 m",
       "steps": [
-        "Observe current dashboard",
-        "Interrupt connection safely",
-        "Reconnect"
+        "Feed the first two readings.",
+        "Pause BLE for 8 s.",
+        "Restore the link and replay 12,650 m twice."
       ],
       "oracles": [
-        "Fresh values visible",
-        "Stale/unavailable data indicated per contract",
-        "Current vehicle data refreshed; no stale identity"
+        "The trip reaches 0.40 km.",
+        "The trip freezes at 0.40 km and connection loss is visible.",
+        "The trip reaches 0.65 km and remains there."
       ],
-      "expected": "All step-level criteria must be met. Final check: Current vehicle data refreshed; no stale identity",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The outage adds 250 m exactly once, with no reset or double count.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
@@ -1992,21 +1990,21 @@
       "group": "I2",
       "title": "Multi-display compatibility",
       "type": "Compatibility",
-      "objective": "Validate multi-display compatibility against the declared reference and step-level criteria.",
-      "pre": "Supported Brose, Bafang, King-Meter or Marquardt configurations per actual matrix.",
-      "fixture": "Two approved display variants",
+      "objective": "Compare common fields on two display adapters with different raw speed units.",
+      "pre": "Set both clients to km/h. Only the second fixture supplies a range value.",
+      "fixture": "Display A reports 5 m/s and 71% · display B reports 18 km/h, 71% and 40 km",
       "steps": [
-        "Connect first variant",
-        "Repeat for second variant",
-        "Compare common telemetry"
+        "Replay A.",
+        "Replay B.",
+        "Switch back to A."
       ],
       "oracles": [
-        "Documented features available",
-        "Expected feature differences respected",
-        "Shared values match their respective references"
+        "The app shows 18 km/h and 71%, with range unavailable.",
+        "Speed and battery stay at 18 km/h and 71%. Range reads 40 km.",
+        "Range clears while speed remains 18 km/h."
       ],
-      "expected": "All step-level criteria must be met. Final check: Shared values match their respective references",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The two speed representations must agree without reusing B’s optional field.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -2015,44 +2013,44 @@
       "group": "I2",
       "title": "Offline map and route import",
       "type": "Functional",
-      "objective": "Validate offline map and route import against the declared reference and step-level criteria.",
-      "pre": "Downloaded map and valid synthetic GPX available.",
-      "fixture": "Offline route with three waypoints",
+      "objective": "Verify local route import on a cold start with no data service.",
+      "pre": "Install map F5 and a local GPX document before disabling connectivity.",
+      "fixture": "Route PARK–GATE–LAKE · legs 1,200 m and 800 m · no cached online places",
       "steps": [
-        "Import route while online or as supported",
-        "Disable network in controlled setup",
-        "Open route and inspect guidance"
+        "Import the GPX offline.",
+        "Restart offline and replay arrival at GATE.",
+        "Try an online place search and return to guidance."
       ],
       "oracles": [
-        "Track stored locally",
-        "Offline mode indicated if required",
-        "Supported offline functions work; unavailable online functions distinguished"
+        "The summary shows three points and 2.00 km.",
+        "The device shows LAKE as the next target, 800 m away.",
+        "Search reports offline while the existing route remains active."
       ],
-      "expected": "All step-level criteria must be met. Final check: Supported offline functions work; unavailable online functions distinguished",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "An unavailable search must not discard the imported geometry or stop guidance.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
       "id": "FIS-006",
       "project": "fischer",
       "group": "I2",
-      "title": "Activity recording and history",
+      "title": "Elapsed time and moving time in trip history",
       "type": "Regression",
-      "objective": "Validate activity recording and history against the declared reference and step-level criteria.",
-      "pre": "Supported app build and approved route replay or safe field test.",
-      "fixture": "Synthetic 2 km track with start/end times",
+      "objective": "Check the difference between elapsed and moving time in trip history.",
+      "pre": "Record a synthetic track in UTC with one explicit pause. Disable automatic pause detection.",
+      "fixture": "Start 09:00 · 1,000 m by 09:04 · pause until 09:06 · finish 09:10 at 2,000 m",
       "steps": [
-        "Start activity recording",
-        "Complete route and stop",
-        "Reopen history"
+        "Record the first leg and pause.",
+        "Resume, finish and save once.",
+        "Reopen the ride history."
       ],
       "oracles": [
-        "Recording state active",
-        "Activity persisted once",
-        "Distance and timestamps match reference within specification"
+        "Distance holds at 1.00 km during the two-minute pause.",
+        "The summary shows 2.00 km, 10 minutes elapsed and 8 minutes moving.",
+        "One ride is present. Moving average speed is 15.0 km/h."
       ],
-      "expected": "All step-level criteria must be met. Final check: Distance and timestamps match reference within specification",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The moving average must use eight minutes. A 12 km/h value would use elapsed time.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -2061,21 +2059,21 @@
       "group": "N1",
       "title": "Offline navigation",
       "type": "Functional",
-      "objective": "Validate offline navigation against the declared reference and step-level criteria.",
-      "pre": "Downloaded map for synthetic route; network can be disabled safely.",
-      "fixture": "Connected road segments inside cached region",
+      "objective": "Check offline turn instructions on a route crossing two cached tiles.",
+      "pre": "Cache adjacent tiles N1 and N2. Disable network access and load the local routing graph.",
+      "fixture": "A–B 400 m on N1 · B–C 600 m on N2 · left turn at B",
       "steps": [
-        "Load map and route",
-        "Disable internet access",
-        "Start supported guidance"
+        "Plan A to C offline.",
+        "Replay a point 350 m from A.",
+        "Cross B and advance 100 m into N2."
       ],
       "oracles": [
-        "Map and route available",
-        "App reflects offline availability",
-        "Offline guidance operates per contract"
+        "The route spans both tiles and totals 1.00 km.",
+        "The upcoming turn is left in 50 m.",
+        "The remaining distance is 500 m and the turn at B is cleared."
       ],
-      "expected": "All step-level criteria must be met. Final check: Offline guidance operates per contract",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Guidance must continue across the tile boundary without fetching a new route.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -2084,21 +2082,21 @@
       "group": "N1",
       "title": "Route deviation and recalculation",
       "type": "Functional",
-      "objective": "Validate route deviation and recalculation against the declared reference and step-level criteria.",
-      "pre": "Controlled GNSS replay or approved field route; map data available.",
-      "fixture": "Original route A-B-C; deviation via D",
+      "objective": "Replace a stale maneuver and distance after a route deviation.",
+      "pre": "Use a directed graph where D connects to E but cannot return directly to B.",
+      "fixture": "A–B–C original · D–E 300 m · E–C 500 m · reroute threshold 40 m",
       "steps": [
-        "Start route guidance",
-        "Replay position on alternate road",
-        "Inspect new guidance"
+        "Start A–B–C and replay an offset of 20 m.",
+        "Move to D, 60 m off route, and trigger recalculation.",
+        "Advance 100 m toward E."
       ],
       "oracles": [
-        "Original route active",
-        "Deviation detected under applicable rule",
-        "Updated route begins from valid position and reaches destination if feasible"
+        "B remains the next point.",
+        "D–E–C replaces the original path with 800 m remaining.",
+        "The next target is E at 200 m and C is 700 m away."
       ],
-      "expected": "All step-level criteria must be met. Final check: Updated route begins from valid position and reaches destination if feasible",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The old turn at B must disappear from both the map and instruction list.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -2107,21 +2105,21 @@
       "group": "N1",
       "title": "Invalid GPX import",
       "type": "Negative",
-      "objective": "Validate invalid GPX import against the declared reference and step-level criteria.",
-      "pre": "App accepts GPX import; synthetic malformed file available.",
-      "fixture": "Missing required coordinate or invalid XML",
+      "objective": "Ensure a failed GPX import never leaves a partial route in storage.",
+      "pre": "Start with one saved route. Each input has two valid points before a faulty third point.",
+      "fixture": "Original R-03 · file A omits longitude on point 3 · file B has an unclosed track element",
       "steps": [
-        "Import valid control file",
-        "Import malformed fixture",
-        "Inspect saved routes"
+        "Import file A.",
+        "Import file B.",
+        "Restart and reopen the saved route list."
       ],
       "oracles": [
-        "Control accepted",
-        "Error or rejection per documented behavior",
-        "No invalid or partially created route treated as valid"
+        "The importer identifies point 3 as missing longitude.",
+        "An XML parse error appears, distinct from the coordinate error.",
+        "Only R-03 exists and its original geometry opens."
       ],
-      "expected": "All step-level criteria must be met. Final check: No invalid or partially created route treated as valid",
-      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "expected": "Neither two-point prefix can appear as a successful import.",
+      "scope": "Documentation-inspired example. The values and acceptance rules are new portfolio assumptions.",
       "priority": "High"
     },
     {
@@ -2130,44 +2128,44 @@
       "group": "N2",
       "title": "Multi-drive connection matrix",
       "type": "Integration",
-      "objective": "Validate multi-drive connection matrix against the declared reference and step-level criteria.",
-      "pre": "Approved King-Meter, Bafang, LMX, TQ or Yamaha variants per supported list.",
-      "fixture": "Two documented hardware/firmware combinations",
+      "objective": "Check adapter selection when profiles use different assistance codes.",
+      "pre": "Use two mock drive profiles with identical battery values and different mode tables.",
+      "fixture": "N4-A version 1 maps 2 to Tour · N4-B version 2 maps 2 to Eco · both 59%",
       "steps": [
-        "Record compatibility entries",
-        "Pair each variant separately",
-        "Compare shared dashboard signals"
+        "Bind N4-A and send code 2.",
+        "Switch to N4-B and send code 2.",
+        "Send an unmapped code 9 to N4-B."
       ],
       "oracles": [
-        "Expected capabilities documented",
-        "Each supported pairing succeeds",
-        "Shared fields match reference; unavailable features not fabricated"
+        "Tour and 59% appear.",
+        "Eco and 59% appear.",
+        "The mode is unavailable and battery stays at 59%."
       ],
-      "expected": "All step-level criteria must be met. Final check: Shared fields match reference; unavailable features not fabricated",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The active mapping must be keyed by profile and version rather than code alone.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
       "id": "NAV-005",
       "project": "navie",
       "group": "N2",
-      "title": "Range response to battery state",
+      "title": "Battery energy and predicted range",
       "type": "Functional",
-      "objective": "Validate range response to battery state against the declared reference and step-level criteria.",
-      "pre": "Synthetic deterministic range model or documented reference; other inputs fixed.",
-      "fixture": "SoC 80% then 40%, same route and consumption assumptions",
+      "objective": "Verify range in kilometres against a constant-consumption model.",
+      "pre": "Use an idealized battery with no reserve. Keep the route and consumption fixed and disable rounding until display.",
+      "fixture": "Capacity 500 Wh · consumption 10 Wh/km · range = capacity × charge fraction / consumption",
       "steps": [
-        "Calculate baseline range",
-        "Change only SoC",
-        "Compare with reference rule"
+        "Set charge to 80%.",
+        "Reduce charge to 40%.",
+        "Set charge to 0%."
       ],
       "oracles": [
-        "Baseline output recorded",
-        "New estimate returned",
-        "Estimate matches fixture model and does not increase under fixed consumption assumptions"
+        "400 Wh gives 40 km.",
+        "200 Wh gives 20 km.",
+        "The estimate is a valid 0 km."
       ],
-      "expected": "All step-level criteria must be met. Final check: Estimate matches fixture model and does not increase under fixed consumption assumptions",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Halving charge halves range. A zero charge must not reuse the previous 20 km estimate.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -2176,44 +2174,44 @@
       "group": "N2",
       "title": "Firmware-dependent motor settings",
       "type": "Compatibility",
-      "objective": "Validate firmware-dependent motor settings against the declared reference and step-level criteria.",
-      "pre": "Approved supported motor and app versions; no unauthorized motor calibration.",
-      "fixture": "Feature flags for versions A and B",
+      "objective": "Invalidate cached motor settings when a simulated firmware profile changes.",
+      "pre": "Load two capability snapshots for the same virtual bike. Use local settings only.",
+      "fixture": "N-06 · A permits Eco and Tour · B permits Eco only · saved choice Tour",
       "steps": [
-        "Inspect available settings for A",
-        "Repeat for B",
-        "Compare UI and readback behavior"
+        "Load A.",
+        "Replace the snapshot with B.",
+        "Choose Eco and reopen the settings."
       ],
       "oracles": [
-        "Matches A capability contract",
-        "Matches B capability contract",
-        "Only supported parameters accessible; documented differences preserved"
+        "Tour is selected from two available presets.",
+        "Tour is unavailable. The UI requests a supported choice without submitting a change.",
+        "Only Eco is listed and selected."
       ],
-      "expected": "All step-level criteria must be met. Final check: Only supported parameters accessible; documented differences preserved",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The old Tour setting cannot be sent automatically to B.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
       "id": "NAV-007",
       "project": "navie",
       "group": "N2",
-      "title": "Missing vehicle telemetry",
+      "title": "Missing charge versus an empty battery",
       "type": "Negative",
-      "objective": "Validate missing vehicle telemetry against the declared reference and step-level criteria.",
-      "pre": "Mock/replay adapter emits known missing-value state.",
-      "fixture": "SoC unavailable, speed valid",
+      "objective": "Treat a missing charge field differently from a valid empty battery.",
+      "pre": "Use the 500 Wh, 10 Wh/km model. Hold speed at 16 km/h throughout.",
+      "fixture": "Frames N7-1 to N7-4 · charge 60%, null, 0%, 50%",
       "steps": [
-        "Establish valid baseline",
-        "Supply unavailable SoC while speed continues",
-        "Restore valid battery signal"
+        "Send 60% and then null.",
+        "Send numeric 0%.",
+        "Send 50%."
       ],
       "oracles": [
-        "Dashboard reflects known data",
-        "SoC marked unavailable according to rule",
-        "Current SoC appears; no fabricated stale estimate"
+        "Range changes from 30 km to unavailable. Speed remains 16 km/h.",
+        "The page shows 0% and 0 km.",
+        "Range recovers to 25 km on the next frame."
       ],
-      "expected": "All step-level criteria must be met. Final check: Current SoC appears; no fabricated stale estimate",
-      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "expected": "The range sequence is 30, unavailable, 0 and 25 km. Speed stays valid throughout.",
+      "scope": "Documentation-inspired example. The values and acceptance rules are new portfolio assumptions.",
       "priority": "High"
     },
     {
@@ -2222,21 +2220,21 @@
       "group": "N1",
       "title": "Recorded activity export consistency",
       "type": "Regression",
-      "objective": "Validate recorded activity export consistency against the declared reference and step-level criteria.",
-      "pre": "Supported activity export function; synthetic track available.",
-      "fixture": "Three points, ordered timestamps, known distance",
+      "objective": "Verify export order and timestamps when a local activity is reimported.",
+      "pre": "Use a synthetic equatorial trace and a 5 m distance tolerance. Store timestamps in UTC.",
+      "fixture": "Latitude 0° · longitudes 0°, 0.009°, 0.018° · 10:00, 10:04, 10:08 UTC · reference 2,002 m",
       "steps": [
-        "Record or import fixture activity",
-        "Export supported format",
-        "Compare exported points and metadata"
+        "Save and export the three samples.",
+        "Read the middle point.",
+        "Reimport into an empty activity list."
       ],
       "oracles": [
-        "Activity has expected identity",
-        "File parses using applicable format schema",
-        "Order and values preserved within documented precision"
+        "Three track points appear with strictly increasing timestamps.",
+        "Its longitude is 0.009° within 0.000001° and its time is 10:04 UTC.",
+        "Elapsed time is 480 s and distance is 1,997–2,007 m."
       ],
-      "expected": "All step-level criteria must be met. Final check: Order and values preserved within documented precision",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The export must retain all points, their order, and the original UTC interval.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -2245,21 +2243,21 @@
       "group": "V1",
       "title": "Scooter connection recovery",
       "type": "Recovery",
-      "objective": "Validate scooter connection recovery against the declared reference and step-level criteria.",
-      "pre": "Supported scooter safely stationary and paired phone.",
-      "fixture": "Controlled connection loss and recovery",
+      "objective": "Recover the selected scooter after a connection loss in a two-device replay.",
+      "pre": "Pair only V-01. During the interruption start a stronger second source V-02.",
+      "fixture": "V-01 battery 72% then 70% · V-02 at 95% · outage 10 s",
       "steps": [
-        "Verify stable dashboard",
-        "Simulate link loss using approved method",
-        "Restore connection"
+        "Connect to V-01.",
+        "Suspend it for 10 s while V-02 advertises.",
+        "Restore V-01 at 70%."
       ],
       "oracles": [
-        "Current readings available",
-        "Disconnected state shown per contract",
-        "New readings visible; session identity correct"
+        "One session shows 72%.",
+        "The app shows disconnected and never displays 95%.",
+        "The first fresh packet shows 70% under the original ID."
       ],
-      "expected": "All step-level criteria must be met. Final check: New readings visible; session identity correct",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Exactly one V-01 session remains without a new V-02 pairing.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
@@ -2268,21 +2266,21 @@
       "group": "V1",
       "title": "Scooter telemetry consistency",
       "type": "Integration",
-      "objective": "Validate scooter telemetry consistency against the declared reference and step-level criteria.",
-      "pre": "Stationary scooter and approved reference source.",
-      "fixture": "SoC 70%, speed 0 km/h",
+      "objective": "Verify speed scaling without altering the dashboard battery value.",
+      "pre": "Use a virtual scooter reporting speed in tenths of km/h and charge as an integer percentage.",
+      "fixture": "V-02 · speed counts 0, 153, 0 · battery 70% · 1 Hz updates",
       "steps": [
-        "Record reference data",
-        "Open app dashboard",
-        "Compare readings"
+        "Replay count 0.",
+        "Replay 153 for two seconds.",
+        "Return to 0."
       ],
       "oracles": [
-        "Reference units and timestamp available",
-        "Supported signals rendered",
-        "Agreement within applicable tolerance; no unsupported signal assumed"
+        "The page shows 0.0 km/h and 70%.",
+        "The display settles at 15.3 km/h and 70%.",
+        "The next sample displays 0.0 km/h."
       ],
-      "expected": "All step-level criteria must be met. Final check: Agreement within applicable tolerance; no unsupported signal assumed",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Speed must return to zero without changing battery or retaining the peak reading.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
@@ -2291,44 +2289,44 @@
       "group": "V1",
       "title": "Mobile platform compatibility",
       "type": "Compatibility",
-      "objective": "Validate mobile platform compatibility against the declared reference and step-level criteria.",
-      "pre": "Supported Android/iOS builds; same scooter used in separate sessions.",
-      "fixture": "Same hardware/firmware configuration",
+      "objective": "Check cross-platform parity after switching a saved trip between metric and imperial units.",
+      "pre": "Load trip V-03 in Android and iOS simulators. Use 1 mile = 1,609.344 m.",
+      "fixture": "Distance 8,046.72 m · elapsed 1,800 s · charge 65%",
       "steps": [
-        "Pair Android and record shared functions",
-        "Disconnect and repeat on iOS",
-        "Compare common data"
+        "Open metric summaries.",
+        "Switch each app to miles.",
+        "Switch back and read the raw distance."
       ],
       "oracles": [
-        "Expected Android functions available",
-        "Expected iOS functions available",
-        "Shared values consistent; platform-specific limitations recorded"
+        "Both show 8.05 km and 00:30:00.",
+        "Both display 5.00 mi and 65%.",
+        "The stored value remains 8,046.72 m."
       ],
-      "expected": "All step-level criteria must be met. Final check: Shared values consistent; platform-specific limitations recorded",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "Unit changes must not round or overwrite the recorded distance.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
       "id": "VMAX-004",
       "project": "vmax",
       "group": "V2",
-      "title": "Scooter route constraints",
+      "title": "Exclude a restricted shortcut",
       "type": "Functional",
-      "objective": "Validate scooter route constraints against the declared reference and step-level criteria.",
-      "pre": "Mock map with permitted and excluded segments; documented routing profile.",
-      "fixture": "Two routes, one excluded under fixture rules",
+      "objective": "Reject a shorter route if it includes a segment excluded by the scooter profile.",
+      "pre": "Use a synthetic routing graph. Eligibility is a test flag, independent of local traffic law.",
+      "fixture": "A–B–D 1.2 km, edge B–D excluded · A–C–D 1.6 km, both edges allowed",
       "steps": [
-        "Set scooter routing profile",
-        "Plan trip between fixture points",
-        "Inspect segment eligibility"
+        "Plan with all edges enabled.",
+        "Apply the scooter flag.",
+        "Mark C–D unavailable as well."
       ],
       "oracles": [
-        "Profile selected",
-        "A feasible route returned when available",
-        "Excluded segment absent under mock profile; no claim about real traffic law"
+        "The shortest path is A–B–D at 1.2 km.",
+        "The planner chooses A–C–D at 1.6 km.",
+        "No valid route is offered."
       ],
-      "expected": "All step-level criteria must be met. Final check: Excluded segment absent under mock profile; no claim about real traffic law",
-      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "expected": "The planner must never fall back to B–D while its exclusion is active.",
+      "scope": "Documentation-inspired example. The values and acceptance rules are new portfolio assumptions.",
       "priority": "Medium"
     },
     {
@@ -2337,44 +2335,44 @@
       "group": "V2",
       "title": "Draw and record route",
       "type": "Functional",
-      "objective": "Validate draw and record route against the declared reference and step-level criteria.",
-      "pre": "Supported draw/route recording feature and synthetic route geometry.",
-      "fixture": "Three waypoints and replayed movement",
+      "objective": "Keep the drawn route independent of a ride recorded along a detour.",
+      "pre": "Use a local map with metre coordinates and zero snapping error. Record at the supplied vertices.",
+      "fixture": "Planned A–B–C = 600 + 400 m · recorded A–D–B–C = 400 + 300 + 400 m",
       "steps": [
-        "Draw or import example route",
-        "Start controlled route recording",
-        "Stop and reopen activity"
+        "Draw A, B and C in order.",
+        "Replay the four recorded points and save.",
+        "Open both versions after restart."
       ],
       "oracles": [
-        "Navigable route or documented validation message returned",
-        "Track recorded with ordered points",
-        "Persisted track matches replay within specified precision"
+        "The plan contains three points over 1.00 km.",
+        "The activity includes D and totals 1.10 km.",
+        "The plan has three points and the activity has four."
       ],
-      "expected": "All step-level criteria must be met. Final check: Persisted track matches replay within specified precision",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The activity is 100 m longer. Neither geometry may overwrite the other.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
       "id": "EV-001",
       "project": "ev",
       "group": "E1",
-      "title": "Arrival state of charge",
+      "title": "Arrival charge from a 165 km energy budget",
       "type": "Functional",
-      "objective": "Validate arrival state of charge against the declared reference and step-level criteria.",
-      "pre": "Mock energy model and feasible route fixture with configurable arrival reserve.",
-      "fixture": "Minimum arrival 20%; expected arrival 25%",
+      "objective": "Reconcile arrival charge with a simple energy budget before accepting a route.",
+      "pre": "Use an idealized 60 kWh usable pack and a fixed consumption of 200 Wh/km. No charging, regeneration or auxiliary load.",
+      "fixture": "Model 91001 · 165 km · start 80% · trip minimum 10% · destination minimum 20%",
       "steps": [
-        "Configure vehicle and reserve",
-        "Plan route",
-        "Inspect destination SoC"
+        "Compute available energy at departure.",
+        "Subtract 165 × 0.2 = 33 kWh and read the last route point.",
+        "Keep the same route but substitute 19% at the last point."
       ],
       "oracles": [
-        "20% constraint accepted",
-        "Feasible plan returned",
-        "Estimated arrival is at least 20% under fixture model"
+        "60 × 0.80 = 48 kWh. The final reserve must be at least 12 kWh.",
+        "15 kWh remains. The expected arrival is 25%, five percentage points above the target.",
+        "The client flags a reserve violation even if the HTTP status is 200."
       ],
-      "expected": "All step-level criteria must be met. Final check: Estimated arrival is at least 20% under fixture model",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The baseline must show 25%. A response below the requested 20% cannot be shown as meeting the target.",
+      "scope": "Public EV Navigation API field names with synthetic values. Only selected fields are shown. The acceptance rules belong to this portfolio.",
       "priority": "Medium"
     },
     {
@@ -2383,90 +2381,90 @@
       "group": "E1",
       "title": "Energy model input variation",
       "type": "Functional",
-      "objective": "Validate energy model input variation against the declared reference and step-level criteria.",
-      "pre": "Deterministic mock energy model with documented input sensitivity.",
-      "fixture": "Fixed route; temperature 20 C then 0 C, predefined reference outputs",
+      "objective": "Separate a temperature input change from an accidental vehicle or route change.",
+      "pre": "Use a two-row lookup table for this example. All other inputs remain fixed. This is a sensitivity test, not a vehicle forecast.",
+      "fixture": "100 km · 50 kWh usable · start 80% · 20 °C maps to 160 Wh/km · 0 °C maps to 200 Wh/km",
       "steps": [
-        "Calculate baseline",
-        "Change only temperature",
-        "Compare estimated consumption"
+        "Calculate the warm run.",
+        "Change only temperature to 0 °C.",
+        "Return to 20 °C and recalculate."
       ],
       "oracles": [
-        "Output equals baseline fixture",
-        "New input is reflected",
-        "Result equals reference for changed input; no assumption about proprietary model"
+        "40 − 16 = 24 kWh remaining, or 48%.",
+        "40 − 20 = 20 kWh remaining, or 40%.",
+        "The result returns to 48% with the same route and vehicle ID."
       ],
-      "expected": "All step-level criteria must be met. Final check: Result equals reference for changed input; no assumption about proprietary model",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The colder fixture consumes 4 kWh more. Reverting the input must restore the original result.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
       "id": "EV-003",
       "project": "ev",
       "group": "E2",
-      "title": "Charging stop feasibility",
+      "title": "Connector compatibility and a reachable stop",
       "type": "Integration",
-      "objective": "Validate charging stop feasibility against the declared reference and step-level criteria.",
-      "pre": "Synthetic station catalogue and route energy model.",
-      "fixture": "Connector CCS; compatible station A, incompatible B",
+      "objective": "Select a charging stop that meets both connector and arrival constraints.",
+      "pre": "Use one 240 km corridor with no branches. A 60 kWh pack starts at 50%, consumes 200 Wh/km and must retain 10% on the road and 20% at the destination.",
+      "fixture": "Vehicle CCS · B at 60 km is incompatible · A at 90 km offers CCS · C at 130 km offers CCS",
       "steps": [
-        "Set connector and charging preferences",
-        "Plan charging route",
-        "Validate selected stops"
+        "Calculate range to the driving reserve and filter the stations.",
+        "Reach A and add 30 kWh.",
+        "Calculate the final 150 km."
       ],
       "oracles": [
-        "Selected constraints persisted",
-        "Candidate stops returned or explicit no-route result",
-        "Every selected station satisfies fixture compatibility and reachability constraints"
+        "The limit is (30 − 6) / 0.2 = 120 km. B has the wrong connector and C is too far.",
+        "12 kWh remains on arrival at A. Charging raises the pack from 20% to 70%.",
+        "42 − 30 = 12 kWh remains at the destination, exactly 20%."
       ],
-      "expected": "All step-level criteria must be met. Final check: Every selected station satisfies fixture compatibility and reachability constraints",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The sole stop must be A. A plan with no stop, an incompatible stop or less than 20% at arrival fails.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
       "id": "EV-004",
       "project": "ev",
       "group": "E1",
-      "title": "Unreachable destination handling",
+      "title": "Arrival exactly at the minimum reserve",
       "type": "Boundary",
-      "objective": "Validate unreachable destination handling against the declared reference and step-level criteria.",
-      "pre": "Mock route graph; insufficient energy and no reachable charging station.",
-      "fixture": "Initial 5% SoC; minimum reserve 10%",
+      "objective": "Test the exact reserve boundary and the first infeasible departure value.",
+      "pre": "Use a 50 kWh pack, a 25 km leg at 200 Wh/km, no charging, and an inclusive 10% reserve throughout.",
+      "fixture": "Trip consumes 5 kWh · reserve 5 kWh · departure levels 5%, 19%, 20%",
       "steps": [
-        "Configure low charge fixture",
-        "Request route",
-        "Inspect output"
+        "Start at 5%.",
+        "Start at 19%.",
+        "Start at 20%."
       ],
       "oracles": [
-        "Input accepted or validated per contract",
-        "Planner detects infeasible trip",
-        "No feasible route falsely advertised; actionable error shown"
+        "2.5 kWh is below the reserve before departure. No trip is offered.",
+        "The computed arrival is 4.5 kWh or 9%. The candidate is rejected.",
+        "The computed arrival is 5 kWh or 10% and the candidate is accepted."
       ],
-      "expected": "All step-level criteria must be met. Final check: No feasible route falsely advertised; actionable error shown",
-      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "expected": "The first two runs must fail for different reasons. Equality at the destination must be accepted.",
+      "scope": "Documentation-inspired example. The values and acceptance rules are new portfolio assumptions.",
       "priority": "High"
     },
     {
       "id": "EV-005",
       "project": "ev",
       "group": "E1",
-      "title": "Vehicle profile selection",
+      "title": "Two vehicle IDs with the same model name",
       "type": "Functional",
-      "objective": "Validate vehicle profile selection against the declared reference and step-level criteria.",
-      "pre": "Two synthetic vehicle models with distinct usable capacities.",
-      "fixture": "Model A 40 kWh, B 70 kWh",
+      "objective": "Verify vehicle selection by ID when two models share the same display name.",
+      "pre": "Use two fictional vehicle records. For this one calculation treat design capacity as usable capacity. The route requires 14 kWh at a starting charge of 80%.",
+      "fixture": "GET /v2/getecars · City Demo · ID 91002 at 40 kWh · ID 91003 at 70 kWh",
       "steps": [
-        "Select A and inspect inputs",
-        "Switch to B",
-        "Recalculate same trip"
+        "Read the vehicle list and select 91002.",
+        "Switch to 91003 without changing the route.",
+        "Reverse the list order and reload the saved selection."
       ],
       "oracles": [
-        "A capacity and profile used",
-        "B profile replaces A",
-        "Output matches selected reference profile, not stale A"
+        "The model has numeric capacity 40. The route leaves 18 kWh or 45%.",
+        "The selected ID changes. The route leaves 42 kWh or 60%.",
+        "91003 stays selected and arrival remains 60%."
       ],
-      "expected": "All step-level criteria must be met. Final check: Output matches selected reference profile, not stale A",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "An identical model name or new array position cannot substitute the 40 kWh record.",
+      "scope": "Public EV Navigation API field names with synthetic values. Only selected fields are shown. The acceptance rules belong to this portfolio.",
       "priority": "Medium"
     },
     {
@@ -2475,44 +2473,44 @@
       "group": "E2",
       "title": "Charging network preference",
       "type": "Functional",
-      "objective": "Validate charging network preference against the declared reference and step-level criteria.",
-      "pre": "Mock graph with feasible stations in preferred and alternative networks.",
-      "fixture": "Preferred network P, alternative Q",
+      "objective": "Check that a preferred network is a preference rather than a hard exclusion.",
+      "pre": "Use two compatible stations with identical charge times. Both are reachable. The mock allows a detour of up to 5 minutes for the preferred network.",
+      "fixture": "Network P at station P6 adds 4 min · Q at Q6 adds 0 min · prefer P",
       "steps": [
-        "Set preference P",
-        "Plan route with feasible P option",
-        "Repeat when P unavailable"
+        "Plan with both available.",
+        "Change the penalty to 6 min.",
+        "Restore the 4 min penalty but mark P6 unavailable."
       ],
       "oracles": [
-        "Preference stored",
-        "P considered according to fixture priority",
-        "Fallback or no-route behavior matches documented preference rule"
+        "The planner selects P6 because its 4 min penalty is within budget.",
+        "Q6 is selected despite the preference.",
+        "Q6 remains selected as the available alternative."
       ],
-      "expected": "All step-level criteria must be met. Final check: Fallback or no-route behavior matches documented preference rule",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The station sequence must be P6 → Q6 → Q6. A preference cannot override availability.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
       "id": "EV-007",
       "project": "ev",
       "group": "E2",
-      "title": "Charging station availability freshness",
+      "title": "Charging availability at the five-minute limit",
       "type": "Negative",
-      "objective": "Validate charging station availability freshness against the declared reference and step-level criteria.",
-      "pre": "Mock availability feed with timestamps and configured stale threshold.",
-      "fixture": "Station A fresh, B stale",
+      "objective": "Check the exact point where live charging availability becomes stale.",
+      "pre": "Freeze the clock at 12:00:00 UTC. In this example a status is current for up to and including 300 seconds.",
+      "fixture": "A updated 11:55:00 UTC · B updated 11:54:59 UTC · both report two free connectors",
       "steps": [
-        "Load fresh station response",
-        "Load stale response",
-        "Inspect recommendation"
+        "Calculate both ages and open the map.",
+        "Advance the mock clock by 1 s.",
+        "Refresh B at 12:00:01 with zero free connectors."
       ],
       "oracles": [
-        "Fresh status displayed",
-        "B status marked stale/unknown per fixture rule",
-        "Stale status not represented as confirmed live availability"
+        "A is 300 s old and shows two free connectors. B is 301 s old and marked stale.",
+        "A also becomes stale. Neither station can be labeled live.",
+        "B shows a current reading of zero. A remains stale."
       ],
-      "expected": "All step-level criteria must be met. Final check: Stale status not represented as confirmed live availability",
-      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "expected": "The display must distinguish zero available, two available and status unknown.",
+      "scope": "Documentation-inspired example. The values and acceptance rules are new portfolio assumptions.",
       "priority": "High"
     },
     {
@@ -2521,21 +2519,21 @@
       "group": "E2",
       "title": "Favorite charging station persistence",
       "type": "Functional",
-      "objective": "Validate favorite charging station persistence against the declared reference and step-level criteria.",
-      "pre": "Test account or local mock state with one known station.",
-      "fixture": "Station ID C-101",
+      "objective": "Store a favorite once and remove only its account link.",
+      "pre": "The mock station directory contains C-101. Test profile U8 has no favorites and U9 already has C-101.",
+      "fixture": "Station C-101 · U8 initial count 0 · U9 count 1",
       "steps": [
-        "Mark station as favorite",
-        "Refresh or restart supported client",
-        "Remove favorite"
+        "Save C-101 for U8 and repeat the same save.",
+        "Restart the mock app and remove the favorite for U8.",
+        "Inspect U9 and the directory."
       ],
       "oracles": [
-        "Favorite association saved",
-        "Saved favorite appears once",
-        "Association removed; station record remains intact"
+        "U8 has a single C-101 link.",
+        "U8 has no link after reload.",
+        "U9 still has one link and C-101 remains searchable."
       ],
-      "expected": "All step-level criteria must be met. Final check: Association removed; station record remains intact",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "U8’s favorite count follows 0 → 1 → 1 → 0 without deleting the station.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -2544,21 +2542,21 @@
       "group": "E3",
       "title": "Route deviation energy replanning",
       "type": "Functional",
-      "objective": "Validate route deviation energy replanning against the declared reference and step-level criteria.",
-      "pre": "Synthetic route, GNSS replay and fixed energy model.",
-      "fixture": "Original leg A-B; deviation to C",
+      "objective": "Replan from the current charge after a detour invalidates the original route.",
+      "pre": "Freeze current charge at 40% of 60 kWh at point C. Use 200 Wh/km and a 10% arrival reserve.",
+      "fixture": "Original remaining 80 km · detour 110 km · compatible station 60 km from C · add 10 kWh",
       "steps": [
-        "Start initial trip",
-        "Replay deviation with updated SoC",
-        "Inspect revised plan"
+        "Calculate the original remaining leg.",
+        "Replan via C without a stop.",
+        "Insert the station at 60 km."
       ],
       "oracles": [
-        "Initial plan and SoC recorded",
-        "New current position and energy input used",
-        "Route is feasible under updated constraints or explicit infeasibility shown"
+        "24 − 16 = 8 kWh remains, about 13.3%.",
+        "24 − 22 = 2 kWh or 3.3%. The old feasible result is invalidated.",
+        "12 kWh remains at the stop. After charging and driving 50 km, 12 kWh remains at arrival."
       ],
-      "expected": "All step-level criteria must be met. Final check: Route is feasible under updated constraints or explicit infeasibility shown",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The new plan requires one charge and arrives at 20% using the current battery state.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -2567,21 +2565,21 @@
       "group": "E3",
       "title": "Load and environment sensitivity",
       "type": "Functional",
-      "objective": "Validate load and environment sensitivity against the declared reference and step-level criteria.",
-      "pre": "Reference fixture defines expected outputs for one-factor changes.",
-      "fixture": "Passenger load, tire pressure, wind or driving style tested individually",
+      "objective": "Verify that load and headwind adjustments do not leak between independent runs.",
+      "pre": "Use a synthetic 100 km lookup table with a 50 kWh pack starting at 80%. Reset the baseline before each comparison.",
+      "fixture": "One passenger in still air uses 16 kWh · three passengers use 17 kWh · one passenger with a 5 m/s headwind uses 18 kWh",
       "steps": [
-        "Compute baseline",
-        "Vary one documented input at a time",
-        "Compare each output"
+        "Run the one-passenger baseline.",
+        "Change only passenger count to three.",
+        "Reset to one passenger and apply only the headwind."
       ],
       "oracles": [
-        "Baseline equals reference fixture",
-        "Other parameters remain constant",
-        "Results match independently specified fixture values"
+        "Arrival is 24 / 50 = 48%.",
+        "Arrival is 23 / 50 = 46%.",
+        "Arrival is 22 / 50 = 44%."
       ],
-      "expected": "All step-level criteria must be met. Final check: Results match independently specified fixture values",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "A 42% result in the last run would indicate that the previous load penalty leaked into it.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "Medium"
     },
     {
@@ -2590,21 +2588,21 @@
       "group": "E3",
       "title": "Android Auto navigation consistency",
       "type": "Integration",
-      "objective": "Validate android Auto navigation consistency against the declared reference and step-level criteria.",
-      "pre": "Approved Android Auto test environment; supported navigation session.",
-      "fixture": "Synthetic route with next turn and ETA",
+      "objective": "Verify that projected Android Auto guidance follows a changed charging stop.",
+      "pre": "Use a phone display and a simulated projection client on the same UTC clock. Allow 2 s for propagation.",
+      "fixture": "Route R11 · stop A · right in 400 m · ETA 14:30 UTC · reroute R12 to stop B",
       "steps": [
-        "Start navigation on phone",
-        "Connect Android Auto in approved stationary setup",
-        "Compare shared route information"
+        "Start R11 on the phone.",
+        "Replay R12 with stop B, left in 250 m and ETA 14:36.",
+        "End guidance on the phone."
       ],
       "oracles": [
-        "Active route established",
-        "Supported guidance appears",
-        "Destination and next maneuver consistent; documented display restrictions respected"
+        "Both surfaces show stop A, right in 400 m and 14:30.",
+        "Both clients show all three R12 values within 2 s.",
+        "The projection clears the maneuver within 2 s."
       ],
-      "expected": "All step-level criteria must be met. Final check: Destination and next maneuver consistent; documented display restrictions respected",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "No combination of a new instruction and the previous stop may persist after the update window.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
@@ -2613,90 +2611,90 @@
       "group": "E3",
       "title": "Apple CarPlay navigation consistency",
       "type": "Integration",
-      "objective": "Validate apple CarPlay navigation consistency against the declared reference and step-level criteria.",
-      "pre": "Approved CarPlay environment and compatible iOS app.",
-      "fixture": "Synthetic route and turn instruction",
+      "objective": "Verify that a projected CarPlay session resumes the current leg after reconnection.",
+      "pre": "Use a simulated phone and projection surface. Change the route while projection is disconnected.",
+      "fixture": "R20 to Lake · straight 800 m · R21 to Lake via C-12 · right 150 m · arrival 32%",
       "steps": [
-        "Start route on phone",
-        "Connect CarPlay in approved stationary setup",
-        "Compare next turn and destination"
+        "Connect on R20.",
+        "Disconnect projection and start R21 on the phone.",
+        "Reconnect to the active session."
       ],
       "oracles": [
-        "Correct trip selected",
-        "Supported navigation state displayed",
-        "Shared data consistent under platform requirements"
+        "Both clients show Lake and straight for 800 m.",
+        "The phone shows C-12 as the next stop, right in 150 m and 32% arrival.",
+        "The first complete projection shows C-12 and right in 150 m. The phone retains 32%."
       ],
-      "expected": "All step-level criteria must be met. Final check: Shared data consistent under platform requirements",
-      "scope": "Reconstructed example from self-reported project scope and product capabilities; exact procedure, supported variants, fixture rules and outcome are not historical evidence.",
+      "expected": "The projected maneuver must come from R21 without restarting R20 or changing the destination.",
+      "scope": "Reconstructed scenario. The mock profiles, capabilities and thresholds do not establish device support or historical results.",
       "priority": "High"
     },
     {
       "id": "EV-013",
       "project": "ev",
       "group": "E4",
-      "title": "Access token error handling",
+      "title": "Trip visibility after session expiry",
       "type": "API",
-      "objective": "Validate access token error handling against the declared reference and step-level criteria.",
-      "pre": "Mock token and protected endpoint contracts; no real credentials.",
-      "fixture": "Valid, expired and absent synthetic tokens",
+      "objective": "Check how a mock trip client clears protected data on a failed session refresh.",
+      "pre": "Use an invented portfolio session adapter. These local labels are not credentials. The public EV routing example uses an API key separately.",
+      "fixture": "GET /mock/trips/T-13 · demo-active, demo-expired and no session header · empty client at start",
       "steps": [
-        "Request with valid token",
-        "Repeat with expired and absent tokens",
-        "Inspect client state"
+        "Read with demo-active.",
+        "Switch to demo-expired and refresh.",
+        "Remove the session header."
       ],
       "oracles": [
-        "Mock success response accepted",
-        "Documented authentication errors returned",
-        "No protected data shown from failed response; recovery follows contract"
+        "HTTP 200 returns trip T-13 and arrivalSoc 25. The trip is visible.",
+        "HTTP 401 with SESSION_EXPIRED replaces the trip with a sign-in prompt.",
+        "HTTP 401 with SESSION_REQUIRED contains no trip and the client shows no cached charge."
       ],
-      "expected": "All step-level criteria must be met. Final check: No protected data shown from failed response; recovery follows contract",
-      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "expected": "Only a valid sample session may render the trip. Both 401 cases must remove old trip data.",
+      "scope": "Independent mock adapter for this portfolio. The path, session labels, error codes, timeouts and fallback policy are fictional.",
       "priority": "High"
     },
     {
       "id": "EV-014",
       "project": "ev",
       "group": "E4",
-      "title": "E-Mobility route response schema",
+      "title": "Route response, arrival charge and stop count",
       "type": "API",
-      "objective": "Validate e-Mobility route response schema against the declared reference and step-level criteria.",
-      "pre": "Mock API response and declared schema.",
-      "fixture": "Route geometry, energy estimates and charging-stop array",
+      "objective": "Detect a plausible HTTP 200 response that cannot support the requested route.",
+      "pre": "Use the EV-003 corridor and a projected subset of the public route schema. The mock has one charging stop and a 20% arrival floor.",
+      "fixture": "GET /v2/planroute · model 91001 · 50% start · 10% en route · 240,000 m · charge 20% → 70% · 20% arrival",
       "steps": [
-        "Send fixture route request",
-        "Validate fields and nested values",
-        "Submit malformed response fixture"
+        "Check the baseline route and charging data.",
+        "Remove soc from the final point, then test a separate copy with soc set to the string \"20\".",
+        "Restore the baseline and change only stopsCount to 0."
       ],
       "oracles": [
-        "Response matches success contract",
-        "Required fields have declared types and units",
-        "Client handles invalid payload without presenting a valid plan"
+        "One station, one charge entry and stopsCount 1 agree. The first and last route points match the request.",
+        "Both 200 responses are rejected at route[2].soc. The client must not coerce a missing or text value.",
+        "The mismatch with the one-element lists prevents publication of the plan."
       ],
-      "expected": "All step-level criteria must be met. Final check: Client handles invalid payload without presenting a valid plan",
-      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "expected": "Accept the complete numeric payload at exactly 20%. Reject each inconsistent variant without displaying the prior route as current.",
+      "scope": "Public EV Navigation API field names with synthetic values. Only selected fields are shown. The acceptance rules belong to this portfolio.",
       "priority": "High"
     },
     {
       "id": "EV-015",
       "project": "ev",
       "group": "E4",
-      "title": "Weather data error and fallback",
+      "title": "Zero degrees, timeout or missing forecast?",
       "type": "API",
-      "objective": "Validate weather data error and fallback against the declared reference and step-level criteria.",
-      "pre": "Mock weather provider and documented fallback policy.",
-      "fixture": "Valid forecast, timeout and missing temperature",
+      "objective": "Avoid interpreting an unavailable forecast as a measured temperature of zero.",
+      "pre": "Use a fictional forecast adapter with a 2,000 ms deadline, no cached forecast and a local fallback of 15 °C.",
+      "fixture": "GET /mock/weather · point W15 · 09:00 UTC · valid 0 °C, no reply or omitted temperatureC",
       "steps": [
-        "Load valid forecast",
-        "Inject timeout and missing field",
-        "Inspect route estimate"
+        "Return a forecast with temperatureC equal to 0.",
+        "Simulate no response by the deadline.",
+        "Return HTTP 200 for W15 without temperatureC."
       ],
       "oracles": [
-        "Supported weather inputs populated",
-        "Error or unavailable status handled",
-        "Fallback/abort behavior follows declared rule; missing data not presented as measured"
+        "The UI displays 0 °C with forecast attribution. Zero is valid.",
+        "No HTTP status exists. The planner uses 15 °C labeled as an estimate.",
+        "The schema check fails and the same labeled fallback applies."
       ],
-      "expected": "All step-level criteria must be met. Final check: Fallback/abort behavior follows declared rule; missing data not presented as measured",
-      "scope": "Documentation-inspired extension of the reported project scope; the specific negative or mock-contract test is a new example, not confirmed historical work.",
+      "expected": "A zero forecast stays zero. Neither a timeout nor a missing field may appear as forecast data.",
+      "scope": "Independent mock adapter for this portfolio. The path, session labels, error codes, timeouts and fallback policy are fictional.",
       "priority": "High"
     },
     {

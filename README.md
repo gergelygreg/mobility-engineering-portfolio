@@ -49,7 +49,7 @@ src/
   client/format.ts             Typed formatting and escaping helper
   styles/global.css            Original visual language
 assets/diagrams/               17 SVG diagrams
-catalogue.json                 92 project designs, 18 bench designs, 10 lab designs
+catalogue.json                 92 test cases across 8 projects, 18 bench and 10 lab designs
 thesis-catalogue.json          30 academic designs
 visual-catalogue.json         Visual metadata and references
 automotive-lab/               Python source, snapshot, optional integration tests
@@ -58,6 +58,18 @@ tests/                        Browser regression suite
 .github/workflows/            Site validation and optional publication, separate Python lab
 preview/index.html            Generated offline fallback
 ```
+
+## Explore synthetic test cases
+
+Open the test explorer and choose **API samples** in the type filter. Each of the 12 interactive designs lets you inspect a sample request, select a response and run checks locally. Change a field or status, check the response again, then select **Reset sample**. Changes are temporary. Use only synthetic inputs.
+
+- **EV-003 and EV-014** share a 240 km trip. Compare the energy calculation with the route JSON. Try deleting the final `soc` or setting `stopsCount` to zero.
+- **ZF-018** distinguishes a JSON number from a string and shows the field path in a validation error. **ZF-020** separates an HTTP acknowledgement from a fresh read and a manual SQL check.
+- **SIG-023** checks distance, elapsed time and the record count after a repeated sync.
+
+The checker evaluates only the listed fields in memory. An expected defect is a deliberately invalid sample. No API call, product test, UI flow in the original app, or database query is executed by the checker. A local match never changes the product execution status. The independent Python lab has its own report.
+
+[GPS Tuner companion apps](https://gpstuner.com/white-label/), [API and SDK features](https://gpstuner.com/sdk/) and [EV Navigation](https://gpstuner.com/evnavigation/) provide public feature context. The [EV Navigation API](https://developer.evnavigation.com/api) supplies selected GET paths and field names, with `waypoints` following the example URL. All coordinates, model IDs, thresholds and response data are invented. The `/mock/` paths, session handling, database tables and business rules are illustrative.
 
 ## Regression suite
 
@@ -80,7 +92,7 @@ $env:PORTFOLIO_REPORT = 'validation-astro.txt'
 python tests/regression.py
 ```
 
-The main regression suite contains 211 checks. Run the eight additional browser tests with `python tests/test_navigation.py -v`. They cover scenario links, selection history, report links, mobile views, search, keyboard navigation and the lab demo. Both suites use `PORTFOLIO_URL` when set.
+The main regression suite contains 211 checks. Run the 13 additional browser tests with `python tests/test_navigation.py -v`. They cover scenario links, selection history, report links, mobile views, search, keyboard navigation, the lab demo and all 32 API samples. The separate `npm run check:data` command also exercises the response checks and negative controls. Both browser suites use `PORTFOLIO_URL` when set.
 
 ## GitHub Pages — manual publication after validation
 

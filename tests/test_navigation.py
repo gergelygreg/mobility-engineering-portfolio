@@ -158,5 +158,104 @@ class PortfolioFlows(unittest.TestCase):
                     expect(p.locator('main [aria-current="true"]')).to_be_focused()
                     expect(p.locator('main [aria-current="true"]')).to_be_in_viewport()
 
+    def test_project_and_case_counts(self):
+        self.open('home')
+        p = self.p
+        card = p.locator('.profile-stats a[href="#library"]')
+        expect(card).to_contain_text('92 test cases across 8 projects')
+        expect(card).to_contain_text('18 bench tests · 10 lab tests')
+        expect(card).not_to_contain_text('92 project')
+        for width in [320, 390, 768, 1363]:
+            p.set_viewport_size({'width':width, 'height':850})
+            self.assertTrue(card.evaluate('el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight'))
+        p.get_by_role('link', name='Try a route API check →').click()
+        expect(p.locator('#testdetail')).to_contain_text('EV-014 /')
+
+    def test_api_filter_and_fixture_search(self):
+        self.open('library')
+        p = self.p
+        p.locator('#typeFilter').select_option('examples')
+        expect(p.locator('#testrows tr[data-id]')).to_have_count(12)
+        p.locator('#search').fill('TYPE_INTEGER')
+        expect(p.locator('#testrows tr[data-id]')).to_have_count(1)
+        expect(p.locator('#testrows')).to_contain_text('ZF-018')
+        expect(p.locator('#testrows')).to_contain_text('TYPE_INTEGER')
+        p.locator('#search').fill('/v2/planroute')
+        expect(p.locator('#testrows tr[data-id]')).to_have_count(2)
+        p.locator('#search').fill('no-api-example-xyz')
+        expect(p.locator('#api-result')).to_have_count(0)
+        expect(p.locator('#testdetail')).to_contain_text('No test selected')
+
+    def test_all_sample_exchanges_offline(self):
+        self.open('library')
+        p = self.p
+        outbound = []
+        p.on('request', lambda request: outbound.append(request.url))
+        p.locator('#typeFilter').select_option('examples')
+        identifiers = p.locator('#testrows tr[data-id] button').all_text_contents()
+        self.assertEqual(len(identifiers), 12)
+        checked = 0
+        for case in identifiers:
+            with self.subTest(case=case):
+                p.get_by_role('button', name=case, exact=True).click()
+                expect(p.locator('#testdetail')).to_contain_text(case+' /')
+                n = p.locator('#api-variant option').count()
+                self.assertGreaterEqual(n, 2)
+                for i in range(n):
+                    p.locator('#api-variant').select_option(str(i))
+                    expect(p.locator('#api-result')).to_be_empty()
+                    p.locator('#api-check').click()
+                    expect(p.locator('#api-result .matches')).to_be_visible()
+                    expect(p.locator('#testdetail .panelcap')).to_contain_text('NOT EXECUTED')
+                    checked += 1
+        self.assertEqual(checked, 32)
+        self.assertEqual(outbound, [])
+
+    def test_route_schema_mutation_and_reset(self):
+        self.open('library/EV-014')
+        p = self.p
+        editor = p.locator('#api-json')
+        status = p.locator('#api-result')
+        original = json.loads(editor.input_value())
+        del original['route'][2]['soc']
+        editor.fill(json.dumps(original))
+        p.locator('#api-check').click()
+        expect(status).to_contain_text('Unexpected response')
+        expect(status.locator('.miss')).to_contain_text('route[2].soc')
+        p.locator('#api-reset').click()
+        expect(status).to_be_empty()
+        self.assertEqual(json.loads(editor.input_value())['route'][2]['soc'], 20)
+        p.locator('#api-variant').select_option('3')
+        p.locator('#api-check').click()
+        expect(status).to_contain_text('Expected defect detected')
+        expect(status.locator('.miss')).to_contain_text('stopsCount')
+        p.locator('#api-variant').select_option('0')
+        expect(status).to_be_empty()
+
+    def test_editor_input_and_mobile_layout(self):
+        self.p.set_viewport_size({'width':320,'height':750})
+        self.open('library/ZF-018')
+        p = self.p
+        status = p.locator('#api-result')
+        p.locator('#api-check').click()
+        expect(status).to_contain_text('Sample matches')
+        p.locator('#api-json').fill('{')
+        expect(status).to_be_empty()
+        p.locator('#api-check').click()
+        expect(status).to_contain_text('Invalid JSON')
+        p.locator('#api-reset').click()
+        p.locator('#api-status').fill('200')
+        p.locator('#api-check').click()
+        expect(status.locator('.miss')).to_contain_text('HTTP 201')
+        p.locator('#api-reset').click()
+        p.locator('#api-json').fill('{"id":"BAT-18","battery":{"capacityWh":"500"}}')
+        p.locator('#api-check').click()
+        expect(status.locator('.miss')).to_contain_text('battery.capacityWh')
+        self.assertTrue(p.evaluate('document.documentElement.scrollWidth <= innerWidth+1'))
+        p.locator('#api-variant').select_option('2')
+        expect(p.locator('#api-status')).to_have_value('422')
+        p.locator('#api-check').click()
+        expect(status).to_contain_text('Sample matches')
+
 if __name__=='__main__':
     unittest.main()

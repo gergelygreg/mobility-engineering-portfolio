@@ -1,5 +1,6 @@
 import { fullCases, groupMeta, piGroups, piTests, visuals, visualPhotos, visualLinks, labRunSnapshot } from '../data/catalogues';
 import { esc } from './format';
+import { apiExamples, checkSample } from './api-examples.js';
 
 const icons={home:'<path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/>',projects:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M8 5V3h8v2"/>',bench:'<path d="M3 17h18M5 17v4m14-4v4M5 7h14v10H5zM8 11h3l2-3 3 6"/>',protocol:'<circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h5V6h5m-5 6v6h5"/>',library:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h8"/>',lab:'<path d="M9 3h6m-5 0v7l-6 10h16l-6-10V3M7 15h10"/>',research:'<path d="M3 7l9-4 9 4-9 4-9-4zm3 2v7l6 4 6-4V9"/>',patents:'<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h6"/>',about:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'};
 const navGroups=[['home','projects','bench','protocol'],['library','lab','visual'],['research','patents','about']];const labels={home:'Overview',projects:'Professional projects',bench:'Testing environments',protocol:'Communication protocols',library:'Test case explorer',lab:'Engineering lab',visual:'Visual library',research:'Thesis & research',patents:'Patent research',about:'About & references'};
@@ -15,10 +16,11 @@ function profileIntro() {
   const report = readSuite(labRunSnapshot.cases);
   const benchCount = tests.filter(t => t.project === 'bench').length;
   const labCount = tests.filter(t => t.project === 'lab').length;
-  const projectCount = tests.length - benchCount - labCount;
+  const projectCases = tests.filter(t => t.project !== 'lab' && t.project !== 'bench');
+  const representedProjects = new Set(projectCases.map(t => t.project)).size;
   const stats = [
     ['#projects', projects.length, 'Professional projects', 'GPS Tuner · 2022–2025'],
-    ['#library', tests.length, 'Engineering test designs', projectCount+' project-based tests · '+benchCount+' bench tests · '+labCount+' lab tests'],
+    ['#library', tests.length, 'Engineering test designs', `${projectCases.length} test cases across ${representedProjects} projects<br>${benchCount} bench tests · ${labCount} lab tests`],
     ['#lab/results', report.passed+'/'+report.total, 'Python tests passed', report.models+' model · '+report.integrations+' integration'],
     ['#research/tests', piTests.length, 'Thesis test designs', 'Research in progress']
   ];
@@ -40,8 +42,9 @@ function profileIntro() {
     `<a href="${href}" class="stat"><strong>${n}</strong><span>${label} ↗</span><small>${caption}</small></a>`
   ).join('')}</div>
   <div class="scope-note"><strong>How to read the results</strong>
-    The Python report covers ${report.models} of the ${tests.length} engineering designs and ${report.integrations} additional integration checks.
-    The remaining designs are reconstructed examples. Thesis designs are counted separately.
+    <span>The Python report covers ${report.models} of the ${tests.length} engineering designs and ${report.integrations} additional integration checks.
+    Project and bench test designs use synthetic data. Thesis designs are counted separately.</span>
+    <a class="example-entry" href="#library/EV-014">Try a route API check →</a>
   </div>`;
 }
 function home(){return profileIntro() + `<div class="sectionhead"><div><h2>Selected engineering case studies</h2><p>Professional project context, reconstructed test examples and illustrative diagrams.</p></div><button class="textbtn" data-go="projects">All 8 projects →</button></div><div class="cards">${[projects[0],projects[1],projects[7]].map(projectCard).join('')}</div><div class="two space"><div class="panel"><div class="kicker">Independent development</div><h3 style="margin-top:7px">Virtual Engineering Lab</h3><p>Experiment with simulated CAN, BLE and ANT+ data. No physical device connection is required.</p>${btn('Open lab','lab')}</div><div class="panel"><div class="kicker" style="color:var(--teal)">Academic research · in progress</div><h3 style="margin-top:7px">Parking Intelligence</h3><p>Urban parking decision support using Python, FastAPI, GIS and data quality engineering.</p>${btn('Explore thesis','research')}</div></div>${footer()}`}
@@ -49,8 +52,200 @@ function arch(nodes=['Angular UI','PHP REST API','MySQL'],labels2=['HTTPS / JSON
 const zfUse=[['UC-01','OEM configuration','Create and validate model-specific configurations.'],['UC-02','Components & association','Check supported component records and relationships.'],['UC-03','Release lifecycle','Validate software version metadata and status.'],['UC-04','Production & EOL data','Verify identification and configuration consistency.'],['UC-05','API & database validation','Validate JSON schemas, rules and persisted records.']];
 function bench(){return `${head('03 / Testing environments','Physical & interface testing','The physical bench is a separate environment from the OEM configuration web application.')}<div class="two"><div class="panel"><div class="panelcap">Physical test environment</div><h2>Motor bench and USB–CAN</h2><p>Illustrative setup: PC, communication interface and real drive-system components.</p>${arch(['Test PC','USB–CAN','Motor ECU'],['USB','CAN'])}<div class="note">Confirmed functional integration experience; raw CAN frame analysis and closed-loop HiL are not claimed.</div><button class="btn space" data-filter="bench">Explore bench tests →</button></div><div class="panel"><div class="panelcap">Wireless validation</div><h2>Sensor simulation & BLE tools</h2><div class="rowlist"><div class="item"><span class="num">01</span><div><b>nRF Connect</b><small>BLE discovery and connection investigation; sample GATT operations.</small></div></div><div class="item"><span class="num">02</span><div><b>SimulANT</b><small>Illustrative controlled sensor inputs for physical device validation.</small></div></div><div class="item"><span class="num">03</span><div><b>Field testing</b><small>Navigation, GNSS and connected device functionality under real usage.</small></div></div></div>${btn('Open virtual lab','lab')}</div></div>${footer()}`}
 function protocol(){return `${head('04 / Communication interfaces','Protocol & interface map','The physical bench and the independent Python model cover different kinds of testing.')}<div class="cards">${[['CAN / USB–CAN','Physical drive-system integration','Functional bench experience'],['Bluetooth LE / GATT','Connected devices, nRF Connect','Sample GATT tests; exact historical operations unverified'],['ANT+ / ANT+ LEV','Sensors and SimulANT','Sensor integration and illustrative inputs'],['Wi-Fi / HTTP / REST','Connectivity and application services','Functional and API validation'],['GNSS / GPX / FIT','Navigation and activity data','Positioning and file formats, not bus protocols'],['UDS / ISO-TP','Independent lab','Python model and virtual integration checks. No physical ECU validation.']].map(x=>`<div class="panel"><div class="kicker">Interface / technology</div><h2 style="margin-top:8px">${x[0]}</h2><p>${x[1]}</p><div class="note">${x[2]}</div></div>`).join('')}</div>${footer()}`}
-function library(){return `${head('05 / Test engineering library','Test case explorer','Search the complete 120-design engineering catalogue. Project and bench cases are reconstructions. Independent lab cases link to the Python report.',`<div class="tag amber">${tests.length} / 120 designs specified</div>`)}<div class="library"><div class="panel" style="padding:14px"><div class="filters"><label class="sr" for="search">Search cases</label><input id="search" class="search" placeholder="Search ID, scenario, keyword…" value="${esc(search)}"><select id="filter" aria-label="Filter by project"><option value="">All projects</option>${[...projects.map(p=>[p.id,p.name]),['bench','Physical bench'],['lab','Independent lab']].map(([v,n])=>`<option value="${v}" ${v===filter?'selected':''}>${n}</option>`).join('')}</select><select id="typeFilter" aria-label="Filter by type"><option value="">All types</option>${[...new Set(tests.map(t=>t.type))].map(x=>`<option ${x===typeFilter?'selected':''}>${x}</option>`).join('')}</select></div><div class="panelcap"><span id="resultCount" role="status"></span><span>SELECT A CASE</span></div><div class="tablewrap"><table><thead><tr><th>ID</th><th>Test case</th><th>Type</th></tr></thead><tbody id="testrows"></tbody></table></div></div><div class="panel" id="testdetail"></div></div>${footer()}`}
-function updateLibrary(){let found=tests.filter(t=>(!filter||t.project===filter)&&(!typeFilter||t.type===typeFilter)&&[t.id,t.title,t.objective,t.type,t.project].join(' ').toLowerCase().includes(search.toLowerCase()));if(!found.some(t=>t.id===detail))detail=found[0]?.id||'';$('#resultCount').textContent=`${found.length} of ${tests.length} sample cases`;$('#testrows').innerHTML=found.map(t=>`<tr data-id="${t.id}" class="${t.id===detail?'selected':''}"><td><button class="textbtn id" style="padding:0" data-id="${t.id}">${t.id}</button></td><td><strong>${t.title}</strong><small>${projects.find(p=>p.id===t.project)?.name|| (t.project==='bench'?'Physical motor bench':'Independent lab')}</small></td><td><span class="tag ${t.type==='Negative'?'negative':''}">${t.type}</span></td></tr>`).join('')||'<tr><td colspan="3">No cases match your filters.</td></tr>';let t=tests.find(t=>t.id===detail);$('#testdetail').innerHTML=t?`<div class="panelcap"><span>${t.id} / Test specification</span><span>NOT EXECUTED</span></div><h2 class="detail-title">${t.title}</h2>${tags([t.type,t.project==='lab'?'Independent lab':'Reconstructed'])}<div class="detail-label">Objective</div><p>${t.objective}</p><div class="detail-label">Preconditions</div><p>${t.project==='bench'?'Approved bench setup and authorized test configuration.':'Synthetic or approved test data and supported environment.'}</p><div class="detail-label">Test steps</div><div class="steps">${t.steps.map(s=>`<div class="step"><div><strong>${s}</strong></div></div>`).join('')}</div><div class="detail-label">Expected result</div><div class="note teal">${t.expected}</div><div class="detail-label">Evidence</div><p>No original execution result is claimed. This is a portfolio test design.</p>`:'<h2>No test selected</h2><p>Adjust your search or project filter.</p>'}
+function library() {
+  const sources = [...projects.map(p=>[p.id,p.name]), ['bench','Physical bench'], ['lab','Independent lab']];
+  const types = [...new Set(tests.map(t=>t.type))];
+  const intro = 'Reconstructed project and bench designs use illustrative data. Only the independent lab cases link to recorded Python results.';
+  return `${head('05 / Test engineering library','Test case explorer',intro)}
+  <nav class="example-links" aria-label="Featured examples">
+    <strong>Try an example</strong>
+    <a href="#library/EV-014">EV route JSON ↗</a>
+    <a href="#library/ZF-018">Battery data types ↗</a>
+    <a href="#library/SIG-023">Activity sync ↗</a>
+  </nav>
+  <div class="library">
+    <div class="panel" style="padding:14px">
+      <div class="filters">
+        <label class="sr" for="search">Search cases</label>
+        <input id="search" class="search" placeholder="ID, keyword, API path…" value="${esc(search)}">
+        <select id="filter" aria-label="Filter by project">
+          <option value="">All projects</option>
+          ${sources.map(([v,n])=>`<option value="${v}" ${v===filter?'selected':''}>${esc(n)}</option>`).join('')}
+        </select>
+        <select id="typeFilter" aria-label="Filter by type">
+          <option value="">All types</option>
+          <option value="examples" ${typeFilter==='examples'?'selected':''}>API samples (${Object.keys(apiExamples).length})</option>
+          ${types.map(x=>`<option ${x===typeFilter?'selected':''}>${esc(x)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="panelcap"><span id="resultCount" role="status"></span><span>SELECT A CASE</span></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>ID</th><th>Test case</th><th>Type</th></tr></thead>
+        <tbody id="testrows"></tbody>
+      </table></div>
+    </div>
+    <div class="panel" id="testdetail"></div>
+  </div>${footer()}`;
+}
+
+function caseProject(t) {
+  return projects.find(p=>p.id===t.project)?.name || (t.project==='bench'?'Physical motor bench':'Independent lab');
+}
+
+// Include the matching field in the row when a search hits a fixture or a step.
+function matchCase(t, term) {
+  const heading = [t.id,t.title,t.type,t.project,caseProject(t),apiExamples[t.id]?'API sample':''];
+  if (!term || heading.some(s=>s.toLowerCase().includes(term))) return '';
+  const variants = apiExamples[t.id] || [];
+  const fields = [t.objective,t.fixture,t.pre,...t.steps,...t.oracles,t.expected,
+    ...variants.flatMap(v=>[v.request.method+' '+v.request.path,v.label,JSON.stringify(v.request),JSON.stringify(v.response)])];
+  const match=fields.find(s=>s.toLowerCase().includes(term));
+  if (!match) return null;
+  const start=Math.max(0,match.toLowerCase().indexOf(term)-22);
+  const end=start+term.length+56;
+  return (start?'…':'')+match.slice(start,end)+(end<match.length?'…':'');
+}
+
+function renderCaseList() {
+  const term=search.trim().toLowerCase();
+  const found=[];
+  for (const t of tests) {
+    if (filter && t.project!==filter) continue;
+    if (typeFilter==='examples' ? !apiExamples[t.id] : typeFilter && t.type!==typeFilter) continue;
+    const snippet=matchCase(t,term);
+    if (snippet!==null) found.push({t,snippet});
+  }
+  if (!found.some(row=>row.t.id===detail)) detail=found[0]?.t.id||'';
+  $('#resultCount').textContent=`${found.length} of ${tests.length} test cases`;
+  $('#testrows').innerHTML=found.map(({t,snippet})=>`<tr data-id="${t.id}" class="${t.id===detail?'selected':''}">
+    <td><button class="textbtn id" style="padding:0" data-id="${t.id}">${t.id}</button></td>
+    <td><strong>${esc(t.title)}</strong><small>${esc(caseProject(t))}${apiExamples[t.id]?' · <span class="api-flag">API sample</span>':''}</small>
+      ${snippet?`<small>${esc(snippet)}</small>`:''}</td>
+    <td><span class="tag ${t.type==='Negative'?'negative':''}">${esc(t.type)}</span></td>
+  </tr>`).join('') || '<tr><td colspan="3">No cases match your filters.</td></tr>';
+  return found.find(row=>row.t.id===detail)?.t;
+}
+
+function updateLibrary() {
+  const t=renderCaseList();
+  const el=$('#testdetail');
+  if (!t) {
+    el.innerHTML='<h2>No test selected</h2><p>Adjust your search or project filter.</p>';
+    return;
+  }
+  const g=groupRows.find(g=>g.key===t.group);
+  const project=t.project!=='lab' && t.project!=='bench';
+  const recorded=t.project==='lab' && labResults[t.id];
+  const kind=t.scope.startsWith('Independent') ? 'Independent example' :
+    t.scope.startsWith('Documentation-inspired') ? 'Documentation-inspired example' : 'Reconstructed design';
+  el.innerHTML=`<div class="panelcap"><span>${t.id} / Test specification</span><span>NOT EXECUTED</span></div>
+    <h2 tabindex="-1" class="detail-title">${esc(t.title)}</h2>
+    ${tags([t.type,'Priority: '+t.priority,kind])}
+    <p class="case-objective">${esc(t.objective)}</p>
+    <div class="detail-label">${project?'Synthetic test data':'Test data / reference'}</div>
+    <p class="case-data">${esc(t.fixture)}</p>
+    ${apiPanel(t.id)}
+    <div class="detail-label">Preconditions</div><p>${esc(t.pre)}</p>
+    <div class="detail-label">Steps and expected results</div>
+    <div class="steps">${t.steps.map((a,i)=>`<div class="eng-step"><span class="num">${i+1}</span><div><strong>${esc(a)}</strong><small>Expected: ${esc(t.oracles[i])}</small></div></div>`).join('')}</div>
+    <div class="detail-label">Acceptance criterion</div><div class="note teal">${esc(t.expected)}</div>
+    <div class="detail-label">Requirement / use case</div><p><strong>${g.id} · ${g.uc}</strong><br>${esc(g.requirement)}</p>
+    <div class="detail-label">Execution and scope</div>
+    <p data-execution>${recorded?'':'No original execution result is claimed.'}</p>
+    <p>${evidence(t)}</p>
+    ${t.project==='bench'?'<p>Manufacturer-approved procedures and real specifications are required.</p>':''}
+    ${t.project==='lab'?'<p>Physical HiL and ISO conformance are outside the scope of the model.</p>':''}
+    <div class="summary-nav">
+      <a class="btn small" href="${scenarioURL(t)}">View scenario design →</a>
+      <button type="button" class="textbtn back-list" data-list-return="library">← Back to list</button>
+    </div>`;
+  if (recorded) {
+    el.querySelector('.panelcap span:last-child').textContent='MODEL '+recorded.status;
+    const explain = t.id==='LAB-005'
+      ? 'The comparison must reject 90 RPM against an 85 RPM reference. Detecting the discrepancy is the expected outcome. ' : '';
+    el.querySelector('[data-execution]').innerHTML=`Recorded Python model · <strong>${esc(recorded.status)}</strong>. ${explain}
+      <a href="#lab/results/${t.id}">View execution report ↗</a>`;
+  }
+}
+
+function apiPanel(id) {
+  const variants = apiExamples[id];
+  if (!variants) return '';
+  const published = variants[0].request.path.startsWith('/v2/');
+  const origin = published
+    ? '<a href="https://developer.evnavigation.com/api" target="_blank" rel="noopener noreferrer">EV API documentation ↗</a> · selected fields with synthetic values and local rules'
+    : 'Fictional endpoint and rules for this portfolio';
+  return `<section class="api-panel" aria-label="Offline API exercise">
+    <div class="api-title"><h3>API response check</h3><span>OFFLINE</span></div>
+    <p>${origin}. No request is sent. Checks use the sample status and selected fields.</p>
+    <label for="api-variant">Sample exchange</label>
+    <select id="api-variant">${variants.map((v,i)=>`<option value="${i}">${i+1} / ${variants.length} · ${esc(v.label)}</option>`).join('')}</select>
+    <div id="api-exchange">${renderExchange(variants[0])}</div>
+  </section>`;
+}
+
+function renderExchange(item) {
+  const {method, path, headers, query, body, timeoutMs} = item.request;
+  const payload = [['Headers',headers],['Query parameters',query],['JSON body',body]].map(([label,data])=>
+    data ? `<details ${Object.keys(data).length<=4 && JSON.stringify(data).length<120?'open':''}><summary>${label}</summary><pre>${esc(JSON.stringify(data,null,2))}</pre></details>` : '').join('');
+  const response = item.status === null
+    ? `<div class="api-path">Timeout after ${timeoutMs} ms · no response</div>`
+    : `<div class="api-response">
+        <label for="api-json">Response JSON · editable</label>
+        <label>HTTP <input id="api-status" aria-label="HTTP status" type="text" inputmode="numeric" maxlength="3" value="${item.status}"></label>
+      </div>
+      <textarea id="api-json" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${Math.min(11,JSON.stringify(item.response,null,2).split('\n').length)}">${esc(JSON.stringify(item.response,null,2))}</textarea>`;
+  return `<div class="api-path"><b>${method}</b> ${esc(path)}</div>${payload}
+    <p class="api-expect"><strong>Expected</strong> ${esc(item.expectation)}</p>
+    ${response}
+    <div class="api-buttons">
+      <button type="button" class="btn primary small" id="api-check">Check sample</button>
+      ${item.status===null?'':'<button type="button" class="textbtn" id="api-reset">Reset sample</button>'}
+    </div>
+    <div id="api-result" role="status" aria-live="polite"></div>
+  `;
+}
+
+function runSample(item) {
+  const out = $('#api-result');
+  const status = $('#api-status')?.value.trim();
+  if (item.status !== null && !/^[1-5]\d\d$/.test(status)) {
+    out.textContent = 'Enter a three-digit HTTP status from 100 to 599.';
+    return;
+  }
+  let body = null;
+  try {
+    if (item.status !== null) body = JSON.parse($('#api-json').value);
+  } catch {
+    out.textContent = 'Invalid JSON. Check the quotes, commas and brackets, or reset the sample.';
+    return;
+  }
+  const result = checkSample(item, status === undefined ? null : Number(status), body);
+  const title = result.matched ? (item.fault ? 'Expected defect detected' : 'Sample matches the checks') :
+    (!result.failures.length ? 'Fields are valid. The intended defect is absent.' : 'Unexpected response');
+  out.innerHTML = `<div class="api-outcome ${result.matched?'matches':''}"><strong>${title}</strong>
+    <ul>${result.tests.map(r=>`<li class="${r.ok?'':'miss'}">${r.ok?'✓':r.key===item.fault?'Expected mismatch ·':'Mismatch ·'} ${esc(r.label)}</li>`).join('')}</ul>
+    <small>Local response check only. No product, UI or database test was run.</small></div>`;
+}
+document.addEventListener('change', e => {
+  if (e.target.id==='api-variant') $('#api-exchange').innerHTML=renderExchange(apiExamples[detail][e.target.value]);
+});
+document.addEventListener('input', e => {
+  if (['api-json','api-status'].includes(e.target.id)) $('#api-result').textContent='';
+});
+document.addEventListener('click', e => {
+  const id=e.target.id;
+  if (id!=='api-check' && id!=='api-reset') return;
+  const item=apiExamples[detail][$('#api-variant').value];
+  if (id==='api-reset') {
+    $('#api-exchange').innerHTML=renderExchange(item);
+    $('#api-json').focus();
+  } else {
+    runSample(item);
+    $('#api-result').scrollIntoView({block:'nearest'});
+  }
+});
+
 function lab(){return `${head('06 / Independent engineering lab','Virtual interface validation','Interactive browser models with synthetic signals. These are not real CAN, BLE or ANT+ interfaces and are not HiL tests.',`<span class="tag amber">Educational simulation</span>`)}<div class="subtabs">${['CAN','BLE','ANT+'].map(m=>`<button data-mode="${m}" class="${labMode===m?'active':''}">${m==='CAN'?'CAN / ECU':m==='BLE'?'BLE / GATT':'ANT+ sensors'}</button>`).join('')}</div><div class="labgrid"><div class="panel"><div class="panelcap">Signal control / input</div><h2>${labMode==='CAN'?'Virtual motor ECU':labMode==='BLE'?'Virtual BLE peripheral':'Virtual ANT+ sensor source'}</h2><p>Change reference values and introduce an example decoding discrepancy.</p><div id="labcontrols"></div><div class="actions"><button class="btn primary" id="labrun">Run validation →</button><button class="btn" id="labreset">Reset</button></div><div class="note">${labMode==='CAN'?'Try +5 at 85 RPM. A failing signal check is the expected outcome in <a href="#library/LAB-005">LAB-005</a>.':'All values are synthetic.'}</div></div><div class="panel"><div class="panelcap"><span>Receiver / output</span><span id="labstatus"></span></div><div id="laboutput"></div><div class="panelcap space">Synthetic diagnostic log</div><div id="lablog" class="log" role="log" aria-live="polite"></div></div></div><div class="panel space"><div class="sectionhead"><div><h2>Architecture</h2><p>Logical model of the browser simulation.</p></div></div>${arch(['Reference signal','Virtual transport','Receiver / check'],['Synthetic data','Decode'])}</div>${footer()}`}
 function control(k,n,min,max,unit){return `<div class="control"><label for="${k}">${n}<output id="out-${k}">${labState[k]} ${unit}</output></label><input type="range" id="${k}" data-lab="${k}" min="${min}" max="${max}" value="${labState[k]}" data-unit="${unit}"></div>`}
 function setupLab(){ $('#labcontrols').innerHTML=`${labMode==='BLE'?control('soc','Battery state of charge',0,100,'%'):labMode==='ANT+'?control('rpm','Cadence',0,180,'RPM')+control('hr','Heart rate',40,220,'BPM')+control('power','Power',0,600,'W'):control('rpm','Motor speed',0,200,'RPM')+control('soc','Battery state of charge',0,100,'%')}<label class="toggle"><input id="online" type="checkbox" ${labState.online?'checked':''}> Simulated connection available</label><label class="toggle"><input id="inject" type="checkbox" ${labState.inject?'checked':''}> Inject +5 error in primary decoded signal</label>`;updateLab()}
@@ -65,12 +260,12 @@ function about(){return `${head('09 / Profile & references','About the portfolio
 const projectSpecs={
 zf:{group:'manufacturing',nodes:['Angular UI','PHP REST API','MySQL'],links:['HTTPS / JSON','Data access'],scope:'OEM-specific manufacturing configuration and software lifecycle management. The physical motor bench is documented separately.',tasks:[['OEM configuration','Model, brand, motor and battery configuration rules.'],['API validation','Postman / JavaScript assertions, nested JSON and negative cases.'],['Data consistency','MySQL / phpMyAdmin record verification.'],['Production & lifecycle','Component associations, EOL data and release metadata.']],uses:zfUse,sources:[['GPS Tuner','https://gpstuner.com/'],['ZF public product information','https://www.zf.com/']]},
 sigma:{group:'embedded',nodes:['Sensor / eBike','ANT+ / BLE','ROX device'],links:['Wireless signals','Device data'],scope:'Physical cycling computer firmware, sensor integration, GNSS and field validation.',tasks:[['Firmware validation','Installation, version compatibility and regression.'],['Sensor integration','ANT+, BLE, radar, Shimano Di2 and eBike connections.'],['Navigation','GNSS, offline maps, GPX/FIT and rerouting.'],['HMI & sync','Display, buttons, USB-C and SIGMA RIDE data exchange.']],uses:[['SIG-UC-01','Sensor connectivity','Discovery, pairing, signal validation and recovery.'],['SIG-UC-02','Firmware lifecycle','Installation and regression.'],['SIG-UC-03','Navigation','Position, route and rerouting validation.']],sources:[['SIGMA ROX product information','https://sigma.bike/product/rox-12-1-evo/'],['nRF Connect','https://www.nordicsemi.com/Products/Development-tools/nRF-Connect-for-mobile']]},
-zfbike:{group:'connected',nodes:['eBike drive','Vehicle interface','Mobile app'],links:['Vehicle data','BLE / app link'],scope:'Android/iOS integration with compatible eBike drive systems and physical hardware.',tasks:[['Connection','Vehicle discovery and connectivity.'],['Telemetry','Motor, battery and ride data.'],['Compatibility','Supported hardware and firmware combinations.'],['Regression','Mobile and field validation.']],uses:[['APP-UC-01','Vehicle integration','Connection and telemetry consistency.'],['APP-UC-02','Compatibility','Mobile and firmware combinations.']],sources:[['GPS Tuner','https://gpstuner.com/']]},
-fantic:{group:'connected',nodes:['Supported drive','Vehicle interface','Fantic app'],links:['Vehicle data','Mobile link'],scope:'Multi-platform eBike application testing; product support is not proof of personal testing of every device.',tasks:[['Drive integration','Supported Brose, Yamaha and TQ environments.'],['Mobile compatibility','Android / iOS versions and connected hardware.'],['Telemetry & tuning','Supported settings, battery and assistance data.'],['Field regression','Reproduce issues and verify fixes.']],uses:[['FAN-UC-01','Multi-drive compatibility','Supported configuration and connection.'],['FAN-UC-02','Telemetry','Vehicle data and supported settings.']],sources:[['GPS Tuner','https://gpstuner.com/']]},
-fischer:{group:'connected',nodes:['eBike display','BLE interface','e-Connect app'],links:['Vehicle data','Mobile link'],scope:'Connected eBike dashboard, navigation and compatibility validation.',tasks:[['Pairing','Mobile device and supported eBike connection.'],['Dashboard','Battery, speed, distance and assistance data.'],['Navigation','Offline maps, GPX and routes.'],['Regression','Platform compatibility and defect retesting.']],uses:[['FIS-UC-01','Vehicle dashboard','Battery and ride data consistency.'],['FIS-UC-02','Connectivity','Pairing, recovery and compatibility.']],sources:[['GPS Tuner','https://gpstuner.com/']]},
+zfbike:{group:'connected',nodes:['eBike drive','Vehicle interface','Mobile app'],links:['Vehicle data','BLE / app link'],scope:'Android/iOS integration with compatible eBike drive systems and physical hardware.',tasks:[['Connection','Vehicle discovery and connectivity.'],['Telemetry','Motor, battery and ride data.'],['Compatibility','Supported hardware and firmware combinations.'],['Regression','Mobile and field validation.']],uses:[['APP-UC-01','Vehicle integration','Connection and telemetry consistency.'],['APP-UC-02','Compatibility','Mobile and firmware combinations.']],sources:[['GPS Tuner','https://gpstuner.com/'],['Companion app features','https://gpstuner.com/white-label/']]},
+fantic:{group:'connected',nodes:['Supported drive','Vehicle interface','Fantic app'],links:['Vehicle data','Mobile link'],scope:'Multi-platform eBike application testing; product support is not proof of personal testing of every device.',tasks:[['Drive integration','Supported Brose, Yamaha and TQ environments.'],['Mobile compatibility','Android / iOS versions and connected hardware.'],['Telemetry & tuning','Supported settings, battery and assistance data.'],['Field regression','Reproduce issues and verify fixes.']],uses:[['FAN-UC-01','Multi-drive compatibility','Supported configuration and connection.'],['FAN-UC-02','Telemetry','Vehicle data and supported settings.']],sources:[['GPS Tuner','https://gpstuner.com/'],['Companion app features','https://gpstuner.com/white-label/']]},
+fischer:{group:'connected',nodes:['eBike display','BLE interface','e-Connect app'],links:['Vehicle data','Mobile link'],scope:'Connected eBike dashboard, navigation and compatibility validation.',tasks:[['Pairing','Mobile device and supported eBike connection.'],['Dashboard','Battery, speed, distance and assistance data.'],['Navigation','Offline maps, GPX and routes.'],['Regression','Platform compatibility and defect retesting.']],uses:[['FIS-UC-01','Vehicle dashboard','Battery and ride data consistency.'],['FIS-UC-02','Connectivity','Pairing, recovery and compatibility.']],sources:[['GPS Tuner','https://gpstuner.com/'],['Companion app features','https://gpstuner.com/white-label/']]},
 navie:{group:'connected',nodes:['eBike / scooter','Vehicle interface','Navie app'],links:['Telemetry','App data'],scope:'Multi-vendor e-mobility navigation, range estimation and app integration.',tasks:[['Vehicle integration','Supported drive-system connections.'],['Navigation','Route planning, offline maps and rerouting.'],['Range','Battery and environmental inputs.'],['Compatibility','Firmware, mobile platform and regression checks.']],uses:[['NAV-UC-01','Offline navigation','Downloaded maps and route behavior.'],['NAV-UC-02','Vehicle integration','Telemetry and compatibility.']],sources:[['GPS Tuner Navie','https://gpstuner.com/navie/']]},
-vmax:{group:'connected',nodes:['Scooter','Vehicle interface','VMAX app'],links:['Telemetry','Mobile link'],scope:'Electric scooter and mobile application integration.',tasks:[['Connection','Scooter-to-phone link and recovery.'],['Vehicle data','Battery, speed and range display.'],['Navigation','Scooter route and ride functions.'],['Regression','Android/iOS compatibility and retesting.']],uses:[['VMAX-UC-01','Connectivity','Pairing and recovery.'],['VMAX-UC-02','Ride data','Dashboard and route functions.']],sources:[['GPS Tuner','https://gpstuner.com/']]},
-ev:{group:'navigation',nodes:['Vehicle inputs','Routing / API','App / IVI'],links:['Energy data','Route data'],scope:'Energy-aware routing, charging planning, REST integration and mobile / infotainment validation.',tasks:[['Route planning','Charging stops, arrival SoC and preferences.'],['Range inputs','Vehicle, load, temperature, wind and terrain.'],['Infotainment','Android Auto and Apple CarPlay functional validation.'],['REST integration','Token, route and weather response checks.']],uses:[['EV-UC-01','Charging route','Feasible stop planning and arrival SoC.'],['EV-UC-02','Energy prediction','Controlled input variation.'],['EV-UC-03','Platform integration','Mobile and vehicle HMI behavior.']],sources:[['EV Navigation','https://gpstuner.com/evnavigation/'],['GPS Tuner API','https://developer.gpstuner.com/api']]}}
+vmax:{group:'connected',nodes:['Scooter','Vehicle interface','VMAX app'],links:['Telemetry','Mobile link'],scope:'Electric scooter and mobile application integration.',tasks:[['Connection','Scooter-to-phone link and recovery.'],['Vehicle data','Battery, speed and range display.'],['Navigation','Scooter route and ride functions.'],['Regression','Android/iOS compatibility and retesting.']],uses:[['VMAX-UC-01','Connectivity','Pairing and recovery.'],['VMAX-UC-02','Ride data','Dashboard and route functions.']],sources:[['GPS Tuner','https://gpstuner.com/'],['Companion app features','https://gpstuner.com/white-label/']]},
+ev:{group:'navigation',nodes:['Vehicle inputs','Routing / API','App / IVI'],links:['Energy data','Route data'],scope:'Energy-aware routing, charging planning, REST integration and mobile / infotainment validation.',tasks:[['Route planning','Charging stops, arrival SoC and preferences.'],['Range inputs','Vehicle, load, temperature, wind and terrain.'],['Infotainment','Android Auto and Apple CarPlay functional validation.'],['REST integration','Route and weather response checks.']],uses:[['EV-UC-01','Charging route','Feasible stop planning and arrival SoC.'],['EV-UC-02','Energy prediction','Controlled input variation.'],['EV-UC-03','Platform integration','Mobile and vehicle HMI behavior.']],sources:[['EV Navigation','https://gpstuner.com/evnavigation/'],['EV Navigation web app','https://evnavigation.com/'],['EV Navigation API documentation','https://developer.evnavigation.com/api'],['GPS Tuner API and SDK overview','https://gpstuner.com/sdk/']]}}
 const categories=[['manufacturing','Manufacturing & configuration'],['embedded','Embedded devices'],['connected','Connected e-mobility'],['navigation','Navigation & energy']];
 let projectCategory='all';
 function rowItems(rows){return `<div class="rowlist">${rows.map((x,i)=>`<div class="item"><span class="num">${String(i+1).padStart(2,'0')}</span><div><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div></div>`).join('')}</div>`}
@@ -80,7 +275,7 @@ function projectDetail(p){const s=projectSpecs[p.id],ts=tests.filter(t=>t.projec
 if(projectTab==='overview')content=`<div class="two"><section class="panel"><div class="panelcap">Professional scope</div><h2>System under test</h2><p>${s.scope}</p>${tags(p.tags)}<div class="diagram-block">${arch(s.nodes,s.links)}</div><button class="textbtn" data-pt="architecture">Explore architecture →</button></section><section class="panel"><div class="panelcap">Self-reported activities</div><h2>Personal responsibilities</h2>${rowItems(s.tasks)}</section></div><div class="group-grid space"><section class="panel"><div class="panelcap">Test design inventory</div><h2>${use.length} example use cases</h2>${rowItems(use.map(x=>[x[1],x[2]]))}<button class="textbtn" data-pt="use">View use cases →</button></section><section class="panel"><div class="panelcap">Catalogue progress</div><h2>${ts.length} / ${p.count} sample designs</h2><p>Reconstructed designs in this catalogue. No historical execution results are claimed.</p><div class="bar"><div style="width:${100*ts.length/p.count}%"></div></div><div class="actions space"><button class="btn primary" data-pt="tests">Browse project cases →</button>${isZF?btn('Physical CAN bench','bench'):''}</div></section></div>`;
 else if(projectTab==='architecture')content=`<section class="panel"><div class="panelcap">Logical system model / reconstructed</div><h2>${isZF?'Web configuration stack':'Functional integration model'}</h2><p>${s.scope}</p><div class="diagram-block">${arch(s.nodes,s.links)}</div><div class="legend"><span><i></i> Logical data path</span><span>Illustrative, not original architecture</span></div></section><div class="group-grid space"><section class="panel"><h2>Technology & interfaces</h2>${tags(p.tags)}${rowItems(s.nodes.map((n,i)=>[n,['Input / interface','Processing or communication','Target or data layer'][i]]))}</section><section class="panel"><h2>Test boundaries</h2><p>Functional behavior, integration, data consistency and supported configurations. Exact proprietary protocol definitions and original internal architecture are not published.</p>${isZF?'<div class="note">No direct CAN traffic from the Angular/PHP application is claimed. Physical ECU operations belong to the separate bench environment.</div>'+btn('View bench','bench'):''}</section></div>`;
 else if(projectTab==='use')content=`<section class="panel"><div class="panelcap">Reconstructed use case catalogue</div><h2>Scenarios & validation goals</h2><p>Illustrative use cases derived from confirmed activities; detailed original specifications are not available.</p>${use.map(x=>`<div class="case-row"><span class="num">${x[0]}</span><div><b>${x[1]}</b><p>${x[2]}</p></div></div>`).join('')}<button class="btn space" data-pt="tests">Related example tests →</button></section>`;
-else if(projectTab==='tests')content=`<section class="panel"><div class="sectionhead"><div><div class="panelcap">Reconstructed test designs</div><h2>${ts.length} available / ${p.count} planned</h2><p>Not original execution evidence.</p></div><button class="btn small" data-filter="${p.id}">Open full explorer →</button></div>${ts.map(t=>`<div class="case-row"><span class="num">${t.id}</span><div><b>${t.title}</b><p>${t.objective}</p>${tags([t.type])}</div><button class="btn small" data-open="${t.id}">Details →</button></div>`).join('')}</section>`;
+else if(projectTab==='tests')content=`<section class="panel"><div class="sectionhead"><div><div class="panelcap">Reconstructed test designs</div><h2>${ts.length} test cases</h2><p>Inputs, thresholds and expected results are synthetic.</p></div><button class="btn small" data-filter="${p.id}">Open full explorer →</button></div>${ts.map(t=>`<div class="case-row"><span class="num">${t.id}</span><div><b>${esc(t.title)}</b><p>${esc(t.objective)}</p>${tags(apiExamples[t.id]?[t.type,"API sample"]:[t.type])}</div><button class="btn small" data-open="${t.id}">Details →</button></div>`).join('')}</section>`;
 else content=`<div class="group-grid"><section class="panel"><h2>Public technical references</h2><p>Background references, not proof of individual participation or historical execution.</p>${s.sources.map(([n,u])=>`<a class="source-link" href="${u}" target="_blank" rel="noopener noreferrer">${n} ↗</a>`).join('')}</section><section class="panel"><h2>Evidence classification</h2>${rowItems([['Professional experience','Self-reported responsibilities from the career appendix.'],['Reconstructed test designs','New examples with no original run result.'],['Illustrative diagrams','Logical models, no confidential architecture.'],['Public documentation','Product context, not a claim of authorship.']])}</section></div>`;
 return `<div style="margin-bottom:12px"><button class="textbtn" data-go="projects">← All professional projects</button></div>${head(p.code,p.name,p.description,`<div class="project-title-art">${diagram(p.kind)}</div>`)}<div class="project-meta"><div><small>Experience</small><strong>GPS Tuner · 2022–2025</strong></div><div><small>Engineering domain</small><strong>${categories.find(c=>c[0]===s.group)[1]}</strong></div><div><small>Portfolio evidence</small><strong>Self-reported + reconstructed</strong></div></div><div class="subtabs" aria-label="Project sections">${projectTabs.map(([v,n])=>`<button data-pt="${v}" class="${projectTab===v?'active':''}" ${projectTab===v?'aria-current="page"':''}>${n}</button>`).join('')}</div>${content}<div class="scope-note"><strong>Portfolio note</strong> No original company test results, confidential artifacts or unverified HiL experience are claimed.</div>${footer()}`}
 
@@ -250,12 +445,10 @@ function nodeDetail(key,i){const n=detailDesign[key].nodes[i];return `<h3>${esc(
 function flowSvg(key,caseIndex){const c=detailDesign[key].cases[caseIndex];let steps=c[6].split(' → ');const h=steps.length*48+16;return `<svg class="eng-flow" viewBox="0 0 420 ${h}" role="img" aria-label="Illustrative scenario flow">${steps.map((x,i)=>`<rect x="65" y="${8+i*48}" width="290" height="32" rx="5" fill="#20364d" stroke="#527da5"/><text x="210" y="${28+i*48}" font-size="12" text-anchor="middle" fill="#edf2f7">${esc(x)}</text>${i<steps.length-1?`<path d="M210 ${40+i*48}v16m-4-5 4 5 4-5" stroke="#8bc4ff" fill="none"/>`:''}`).join('')}</svg>`}
 function useDetails(key){const d=detailDesign[key];return `<section class="eng-section"><div class="eng-label">Detailed design template</div><h2>Use cases & scenario flows</h2><p>Newly reconstructed requirements and scenario examples; open a card for its main and exception flows.</p>${d.cases.map((c,i)=>`<details class="eng-case" ${i===0?'open':''}><summary>${esc(c[1])} · ${esc(c[2])} <small class="eng-note"> / ${esc(c[0])}</small></summary><div class="eng-case-body"><div class="eng-grid"><div><h4>Requirement / expected behavior</h4><p>${esc(c[3])}</p><h4>Preconditions</h4><p>${esc(c[5])}</p><h4>Alternative / exception scenario</h4><p>${esc(c[7])}</p><button class="btn small" data-open="${c[4]}">Primary test ${c[4]} →</button>${c[8]?` <button class="btn small" data-open="${c[8]}">${c[8]} →</button>`:''}</div><div><h4>Main flow (illustrative)</h4>${flowSvg(key,i)}</div></div></div></details>`).join('')}</section>`}
 function traceMatrix(key){return `<section class="panel eng-section"><div class="eng-label">Requirements traceability</div><h2>Design coverage matrix</h2><p>Mapped examples only. Coverage means a test design exists, not that it has been run or passed.</p><div class="eng-matrix"><table><thead><tr><th>Requirement</th><th>Use case</th><th>Linked designs</th><th>Execution</th></tr></thead><tbody>${detailDesign[key].cases.map(c=>`<tr><td><strong>${c[0]}</strong><small>${esc(c[3])}</small></td><td>${c[1]}</td><td>${[c[4],c[8]].filter(Boolean).map(id=>`<button class="textbtn" data-open="${id}">${id} ↗</button>`).join(' ')}</td><td>Not executed</td></tr>`).join('')}</tbody></table></div></section>`}
-const stepOracles={'ZF-001':['Synthetic OEM/model is available.','The mock UI accepts the valid input.','The mock API returns the created record.','Expected identifier and fields match.'],'BENCH-003':['A known signal is available.','Loss is introduced using an approved method.','Expected error behavior is observed; connection is restored.','A known signal is received again according to specification.'],'SIG-002':['Supported simulated sensor is connected.','Reference input is 85 RPM.','Device readout is compared against the reference using the applicable tolerance.']};
-const oldProjectDetail=projectDetail,oldBench=bench,oldAbout=about,oldUpdateLibrary=updateLibrary;
+const oldProjectDetail=projectDetail,oldBench=bench,oldAbout=about;
 projectDetail=function(p){let html=oldProjectDetail(p);const k=p.id;if(!detailDesign[k])return html;if(projectTab==='architecture'){html=html.replace(/<section class="panel"><div class="panelcap">Logical system model \/ reconstructed<\/div>[\s\S]*?<\/section>/,interactiveArch(k));}let extra=projectTab==='architecture'?'':projectTab==='use'?useDetails(k):projectTab==='tests'?traceMatrix(k):projectTab==='evidence'?photoCards(k==='sigma'?['sigma','sensor']:['zf','motor']):'';return html.replace('<div class="scope-note"><strong>Portfolio note</strong>',extra+'<div class="scope-note"><strong>Portfolio note</strong>')};
 bench=function(){return oldBench().replace(footer(),interactiveArch('bench')+useDetails('bench')+traceMatrix('bench')+photoCards(['motor','zf','sensor'])+footer())};
 about=function(){return oldAbout().replace(footer(),photoCards(['sensor','sigma','motor','zf'])+footer())};
-updateLibrary=function(){oldUpdateLibrary();const t=tests.find(t=>t.id===detail);if(!t)return;let d=detailDesign[t.project],matches=d?d.cases.filter(c=>c[4]===t.id||c[8]===t.id):[];let steps=stepOracles[t.id];if(steps){let el=$('#testdetail .steps');if(el)el.innerHTML=t.steps.map((a,i)=>`<div class="eng-step"><span class="num">${i+1}</span><div><strong>${esc(a)}</strong><small>Expected: ${esc(steps[i]||'Refer to acceptance criteria.')}</small></div></div>`).join('')}if(matches.length)$('#testdetail').insertAdjacentHTML('beforeend',`<div class="detail-label">Traceability</div>${matches.map(c=>`<p><strong>${c[0]}</strong> · ${c[1]}<br>${esc(c[3])}</p>`).join('')}<button class="btn small" data-go="${t.project==='bench'?'bench':t.project==='lab'?'lab':'projects/'+t.project+'/use'}">View scenario design →</button>`);if(t.id==='SIG-002')$('#testdetail').insertAdjacentHTML('beforeend','<div class="detail-label">Example test data</div><p>Reference: 85 RPM. Actual: not measured. Acceptance tolerance: per applicable specification.</p>')};
 document.addEventListener('click',e=>{let n=e.target.closest('[data-node]');if(n){let [key,i]=n.dataset.node.split(':');$('#eng-focus').innerHTML=nodeDetail(key,+i)}let b=e.target.closest('[data-photo]');if(b){const r=refImages.find(x=>x.id===b.dataset.photo);const target=$('#photo-'+r.id);const im=document.createElement('img');im.alt=r.name+' (representative equipment)';im.referrerPolicy='no-referrer';im.addEventListener('error',()=>{target.innerHTML='<p class="eng-note">Photo unavailable in this browser. Use the original source link below.</p>'});target.replaceChildren(im);im.src=r.url}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-node]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 
@@ -269,9 +462,8 @@ for(const key of Object.keys(projectSpecs))projectSpecs[key].uses=groupRows.filt
 function evidence(t){return esc(t.scope||'Reconstructed or planned example. No historical execution result claimed.')}
 function groupLinks(g){return g.cases.map(t=>`<button class="textbtn" data-open="${t.id}">${t.id} ↗</button>`).join(' ')}
 function scenarioGraph(t){return `<ol class="scenario-path">${t.steps.map((a,i)=>`<li><strong>${esc(a)}</strong><small>${esc(t.oracles[i])}</small></li>`).join('')}</ol>`}
-useDetails=function(key){return `<section class="eng-section"><div class="eng-label">Requirements & scenarios / reconstructed</div><h2>Use cases and test scenario catalogue</h2><p>Each use case groups related designs. Expand a scenario to see its test inputs, activity flow and acceptance criteria.</p>${groupRows.filter(g=>g.project===key).map((g,i)=>`<details class="eng-case" ${i===0?'open':''}><summary>${g.uc} · ${esc(g.title)} <small class="eng-note">${g.cases.length} test scenarios / ${g.id}</small></summary><div class="eng-case-body"><h4>Illustrative requirement</h4><p>${esc(g.requirement)}</p>${g.cases.map(t=>`<details class="eng-case scenario-inner" data-scenario="${t.id}"><summary>${t.id} · ${esc(t.title)} <small>${esc(t.type)}</small></summary><div class="eng-case-body"><div class="eng-grid"><div><h4>Preconditions</h4><p>${esc(t.pre)}</p><h4>Test data</h4><p>${esc(t.fixture)}</p><p class="eng-note">${evidence(t)}</p><button class="btn small" data-open="${t.id}">Open full test design →</button></div><div><h4>Scenario activity flow</h4>${scenarioGraph(t)}</div></div></div></details>`).join('')}</div></details>`).join('')}</section>`};
+useDetails=function(key){return `<section class="eng-section"><div class="eng-label">Requirements & scenarios / reconstructed</div><h2>Use cases and test scenario catalogue</h2><p>Expand a scenario for the test data, actions and expected results. Values and thresholds are illustrative.</p>${groupRows.filter(g=>g.project===key).map((g,i)=>`<details class="eng-case" ${i===0?'open':''}><summary>${g.uc} · ${esc(g.title)} <small class="eng-note">${g.cases.length} test scenarios / ${g.id}</small></summary><div class="eng-case-body"><h4>Illustrative requirement</h4><p>${esc(g.requirement)}</p>${g.cases.map(t=>`<details class="eng-case scenario-inner" data-scenario="${t.id}"><summary>${t.id} · ${esc(t.title)} <small>${esc(t.type)}</small></summary><div class="eng-case-body"><div class="eng-grid"><div><h4>Preconditions</h4><p>${esc(t.pre)}</p><h4>Test data</h4><p>${esc(t.fixture)}</p><p class="eng-note">${evidence(t)}</p><button class="btn small" data-open="${t.id}">${apiExamples[t.id]?'Try API sample':'Open full test design'} →</button></div><div><h4>Scenario activity flow</h4>${scenarioGraph(t)}</div></div></div></details>`).join('')}</div></details>`).join('')}</section>`};
 traceMatrix=function(key){let rows=groupRows.filter(g=>g.project===key);return `<section class="panel eng-section"><div class="eng-label">Requirements traceability / design only</div><h2>${rows.length} requirements · ${rows.reduce((n,g)=>n+g.cases.length,0)} mapped designs</h2><p>100% of this example requirement set is mapped to at least one test design. No execution or product coverage claim.</p><div class="eng-matrix"><table><thead><tr><th>Requirement</th><th>Use case</th><th>Linked designs</th><th>Execution</th></tr></thead><tbody>${rows.map(g=>`<tr><td><strong>${g.id}</strong><small>${esc(g.requirement)}</small></td><td>${g.uc}</td><td>${groupLinks(g)}</td><td>${groupOutcome(g)}</td></tr>`).join('')}</tbody></table></div></section>`};
-updateLibrary=function(){oldUpdateLibrary();let t=tests.find(t=>t.id===detail);if(!t||!t.group)return;let g=groupRows.find(g=>g.key===t.group);$('#testdetail').innerHTML=`<div class="panelcap"><span>${t.id} / Test specification</span><span>NOT EXECUTED</span></div><h2 class="detail-title">${esc(t.title)}</h2>${tags([t.type,'Priority: '+t.priority,t.scope.startsWith('Independent')?'Independent example':t.scope.startsWith('Documentation-inspired')?'Documentation-inspired example':'Reconstructed design'])}<div class="detail-label">Requirement / use case</div><p><strong>${g.id} · ${g.uc}</strong><br>${esc(g.requirement)}</p><div class="detail-label">Objective</div><p>${esc(t.objective)}</p><div class="detail-label">Preconditions</div><p>${esc(t.pre)}</p><div class="detail-label">Test data / reference</div><p>${esc(t.fixture)}</p><div class="detail-label">Test steps & step-level expected results</div><div class="steps">${t.steps.map((a,i)=>`<div class="eng-step"><span class="num">${i+1}</span><div><strong>${esc(a)}</strong><small>Expected: ${esc(t.oracles[i])}</small></div></div>`).join('')}</div><div class="detail-label">Acceptance criterion</div><div class="note teal">${esc(t.expected)}</div><div class="detail-label">Actual result / execution</div><p data-execution>${t.project==='lab'?'No matching result in the current snapshot.':'Not executed · reconstructed specification. No historical measurement or company result.'}</p><div class="detail-label">Evidence & scope</div><p>${evidence(t)}</p><p class="eng-note">${t.project==='zf'?'Basis: professional career appendix (ZF OEM/API/EOL scope); all test records and business rules are illustrative.':t.project==='bench'?'Basis: self-reported physical bench and USB–CAN tasks. Manufacturer-approved procedures and real specifications are required.':t.project==='sigma'?'Basis: professional career appendix (SIGMA connectivity, sensors, firmware and navigation); public tool/profile examples where indicated.':t.project==='lab'?'Basis: independent Python model with synthetic signals. Physical HiL and ISO conformance are outside its scope.':'Basis: professional career appendix for '+esc(projects.find(p=>p.id===t.project)?.name||'project')+'; new synthetic fixtures and example acceptance contracts.'}</p><div class="summary-nav"><a class="btn small" href="${scenarioURL(t)}">View scenario design →</a><button type="button" class="textbtn back-list" data-list-return="library">← Back to list</button></div>`};
 const v04Bench=bench;bench=function(){return v04Bench().replace(footer(),`<section class="panel eng-section"><h2>18 detailed physical bench test designs</h2><p>All are example specifications, not live test instructions or historical run records.</p><button class="btn primary" data-filter="bench">Open bench catalogue →</button></section>`+footer())};
 
 
@@ -344,26 +536,6 @@ lab = function() {
     .replace('These are planned independent protocol tests, distinct from the existing browser signal models. No protocol harness or real hardware test has been executed.',
       'The report covers the independent Python model. The browser demo uses a separate simulation. No physical HiL or protocol conformance is claimed.');
   return body.replace(footer(), labResultPanel() + footer());
-};
-const v07UpdateLibrary = updateLibrary;
-updateLibrary = function() {
-  v07UpdateLibrary();
-  const el = $('#testdetail');
-  const t = tests.find(row => row.id === detail);
-  if (!t || !el) return;
-  const r = t.project === 'lab' && labResults[t.id];
-  if (r) {
-    const status = el.querySelector('.panelcap span:last-child');
-    if (status) status.textContent = 'MODEL ' + r.status;
-    const evidence = el.querySelector('[data-execution]');
-    const explain = t.id === 'LAB-005'
-      ? 'The comparison must reject 90 RPM against an 85 RPM reference. Detecting the discrepancy is the expected outcome. ' : '';
-    if (evidence) {
-      evidence.innerHTML = `Recorded Python model · <strong>${esc(r.status)}</strong>. ${explain}
-        <a href="#lab/results/${t.id}">View execution report ↗</a>`;
-    }
-  }
-  el.querySelector('h2')?.setAttribute('tabindex','-1');
 };
 document.addEventListener('click',e=>{if(e.target.id!=='download-lab-json')return;let url=URL.createObjectURL(new Blob([JSON.stringify(labRunSnapshot,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='automotive-lab-results.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 
